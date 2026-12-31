@@ -1,0 +1,79 @@
+<!-- keywords: diagnostics, checker errors, fix a warning -->
+
+# Diagnostics
+
+One page per checker rule. When `agentic-story check` reports a finding, its help id names the matching file here.
+
+- [`unknown-tag`](unknown-tag.md) — Tag is not part of the Agentic Ink surface.
+- [`reserved-tag`](reserved-tag.md) — Tag name is reserved for a future release and does nothing today.
+- [`reserved-block-name`](reserved-block-name.md) — Block comment header in capitals is not a block this version reads.
+- [`reserved-enum-value`](reserved-enum-value.md) — Enum value name is reserved but its behavior is not built.
+- [`bad-enum-value`](bad-enum-value.md) — Value is not in the tag's allowed set.
+- [`duration-suffix`](duration-suffix.md) — Durations take a preset name or bare seconds — unit suffixes are illegal.
+- [`bad-number`](bad-number.md) — Value is not a valid number for this tag (or is out of range).
+- [`bad-boolean`](bad-boolean.md) — Value must be true or false (or the bare tag for true).
+- [`bad-divert`](bad-divert.md) — Value must be a divert of the form `-> knot_name`.
+- [`delta-expr-reserved`](delta-expr-reserved.md) — Invalid delta expression.
+- [`reserved-var-prefix`](reserved-var-prefix.md) — VAR name starts with a framework-reserved prefix.
+- [`reserved-identifier`](reserved-identifier.md) — Identifier is reserved for the game-primitives layer.
+- [`reserved-external`](reserved-external.md) — EXTERNAL declaration collides with a framework or reserved function.
+- [`reserved-function-prefix`](reserved-function-prefix.md) — Your function (or EXTERNAL) uses a framework function-family prefix.
+- [`bad-path`](bad-path.md) — # media_from: must be story-relative — absolute paths and URL schemes are rejected.
+- [`unsupported-media-format`](unsupported-media-format.md) — File extension is not a supported image or video format.
+- [`bad-media-effect`](bad-media-effect.md) — # media_effect: names an effect the player does not know, or a strength it cannot read.
+- [`media-video-not-video`](media-video-not-video.md) — ~ media_video() was given an image file, or a # media_type: other than video.
+- [`pause-looks-like-ms`](pause-looks-like-ms.md) — ~ pacing_pause() was given a number over 60 — it takes seconds, not milliseconds.
+- [`once-only-choice-loop`](once-only-choice-loop.md) — A revisitable knot's choices are all once-only `*` — a return visit runs dry and ends the story.
+- [`transition-knot-exit`](transition-knot-exit.md) — An outfit-transition knot must end with a plain unconditional `-> knot` line.
+- [`transition-knot-logic`](transition-knot-logic.md) — Logic inside a transition knot diverges between play and skip.
+- [`transition-knot-empty`](transition-knot-empty.md) — A transition knot has no playable content.
+- [`undeclared-theme`](undeclared-theme.md) — # theme: names a theme with no /* THEMES: */ declaration.
+- [`bad-theme-value`](bad-theme-value.md) — A THEMES block property or value is invalid.
+- [`undeclared-wheel`](undeclared-wheel.md) — # wheel: names a preset with no /* WHEELS: */ declaration.
+- [`bad-wheel-value`](bad-wheel-value.md) — A WHEELS block line or property is invalid.
+- [`wheel-slot-misplaced`](wheel-slot-misplaced.md) — # wheel_slot: only works on a choice line, inside the bracket or on bare choice text.
+- [`timer-settings-without-timer`](timer-settings-without-timer.md) — A timer option tag has no # timer: creating a timer in this knot.
+- [`bad-timer-idle-value`](bad-timer-idle-value.md) — # timer_idle: needs `N -> stitch` with a positive duration.
+- [`bad-knot-name`](bad-knot-name.md) — Knot/stitch name starts with a digit (or is otherwise unusable).
+- [`decide-without-options`](decide-without-options.md) — # decide: and # option: only work as a pair in the same knot.
+- [`decide-var-same-knot`](decide-var-same-knot.md) — The decide result variable is read in the same knot that sets it — it still holds the previous value.
+- [`mark-without-monologue`](mark-without-monologue.md) — # mark: lines only shape a monologue — this knot is a conversation.
+- [`mark-bracket-syntax`](mark-bracket-syntax.md) — The trailing [...] on this mark is not a valid override block, so it stays in the text.
+- [`monologue-plan-overflow`](monologue-plan-overflow.md) — The outline needs more statements than # max_statements: allows.
+- [`bad-gap-value`](bad-gap-value.md) — # gap: takes a duration preset or seconds as a plain number, optionally followed by `locked`.
+- [`on-goal-without-goal`](on-goal-without-goal.md) — # on_goal: needs a # goal: to judge against.
+- [`monologue-divert-unknown-knot`](monologue-divert-unknown-knot.md) — The exit divert names a knot that does not exist in this file.
+- [`interrupt-handler-without-budget`](interrupt-handler-without-budget.md) — # on_interrupt: can never fire without a # max_interrupts: budget.
+- [`interrupt-decide-without-options`](interrupt-decide-without-options.md) — # on_interrupt: decide has nothing to classify against.
+- [`outfit-request-without-unresolved`](outfit-request-without-unresolved.md) — # outfit_request: requires an # on_unresolved: clarification divert (and vice versa).
+- [`outfit-menu-var-same-knot`](outfit-menu-var-same-knot.md) — The menu's \<slot>_request_* VARs are read in the same knot that opens the menu — they still hold the previous pick.
+- [`story-stat-bad-default`](story-stat-bad-default.md) — STORY_STAT default must be a number (counter) or one complete quoted string (persistent text).
+- [`story-stat-text-arith`](story-stat-text-arith.md) — A text STORY_STAT cannot be incremented.
+- [`story-stat-hardcoded-text`](story-stat-hardcoded-text.md) — A built-in numeric counter was re-declared with a text default.
+- [`checkpoint-empty-label`](checkpoint-empty-label.md) — # checkpoint: has no label — the slot name falls back to the internal knot name.
+- [`checkpoint-duplicate-label`](checkpoint-duplicate-label.md) — Two checkpoint labels land in the same save slot — reaching either overwrites the other.
+- [`checkpoint-in-death-knot`](checkpoint-in-death-knot.md) — # checkpoint: shares a knot with # death: — the checkpoint would capture the fatal beat and is skipped.
+- [`death-missing-end`](death-missing-end.md) — The # death: knot never diverts to END — the death screen expects the story to end.
+- [`death-hint-orphan`](death-hint-orphan.md) — # death_hint: has no # death: in its knot — the hint never renders.
+- [`bad-character-slot`](bad-character-slot.md) — A CHARACTERS-block line uses an unknown key or a value the key can't take — the line is ignored.
+- [`slot-requirement-undeclared`](slot-requirement-undeclared.md) — A slot is driven by outfit tags or VARs that need more than its `requires:` declares.
+- [`outfit-hardcoded`](outfit-hardcoded.md) — A player-cast slot's outfit VAR is compared to a literal name — one character's outfit data copied into the story.
+- [`slot-word-unknown-owner`](slot-word-unknown-owner.md) — `{guard.she}` names a slot the CHARACTERS block never declares — the line fails to compile.
+- [`slot-word-verb-after-pronoun`](slot-word-verb-after-pronoun.md) — A pronoun key is followed by a verb that only fits she/he — a they/them character reads "they is" or "they raises".
+- [`conversation-pause-before-choices`](conversation-pause-before-choices.md) — A `...` sits between a conversation beat and its choices.
+- [`pause-beat-default-exchanges`](pause-beat-default-exchanges.md) — A beat followed by `...` has no # max_exchanges: — it is a 3-exchange conversation.
+- [`infinite-conversation-no-exit`](infinite-conversation-no-exit.md) — `# max_exchanges: infinite` with no way out of the conversation.
+- [`reply-decide-without-options`](reply-decide-without-options.md) — # on_reply: decide has no goals to listen for.
+- [`reply-goal-unknown-target`](reply-goal-unknown-target.md) — A conversation goal points at a knot or stitch that does not exist.
+- [`reply-decide-without-conversation`](reply-decide-without-conversation.md) — # on_reply: decide is on a beat the player never answers.
+- [`media-count-orphan`](media-count-orphan.md) — # media_count: with no search in the knot does nothing.
+- [`hud-cooldown-bad-value`](hud-cooldown-bad-value.md) — A # hud_cooldown: has no usable seconds, or its message holds { } or |.
+- [`hud-unknown-id`](hud-unknown-id.md) — A HUD tag names a button no # hud_action: declares.
+- [`include-path`](include-path.md) — An INCLUDE path isn't a plain path inside the story folder.
+- [`include-placement`](include-placement.md) — An INCLUDE is in the wrong place, or names a file twice.
+- [`include-not-found`](include-not-found.md) — The file an INCLUDE names can't be read from the story folder.
+- [`include-outside-story`](include-outside-story.md) — An INCLUDE would read a file outside the story folder.
+- [`include-limits`](include-limits.md) — The story has too many included files, or they are too large.
+- [`include-file-content`](include-file-content.md) — An included file holds something that belongs in the main file or in a knot.
+- [`include-not-loaded`](include-not-loaded.md) — The checker was given a main file without the files it INCLUDEs.
+- [`ink-file-not-included`](ink-file-not-included.md) — An .ink file is in the story folder but no INCLUDE names it.

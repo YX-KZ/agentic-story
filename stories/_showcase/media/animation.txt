@@ -1,0 +1,2 @@
+animated, gif, loop, motion, pattern
+An animated GIF showing a repeating test pattern with motion.

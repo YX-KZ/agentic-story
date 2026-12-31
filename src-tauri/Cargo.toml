@@ -1,0 +1,221 @@
+[package]
+name = "agentic-story"
+version = "0.90.0"
+description = "Local-first interactive storytelling with AI"
+authors = ["Anonymous"]
+edition = "2021"
+license = "MIT"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+# The `_lib` suffix may seem redundant but it is necessary
+# to make the lib name unique and wouldn't conflict with the bin name.
+# This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
+name = "agentic_story_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[features]
+# Statically link FFmpeg into the binary (production + clean-system local builds).
+# Point PKG_CONFIG_PATH at our vendored decode-only build's lib/pkgconfig
+# (scripts/build-ffmpeg.sh) and build with `--features static-media`; ffmpeg-sys-next
+# then static-links the .a archives and resolves system -lz via pkg-config --static.
+# NOTE: use PKG_CONFIG_PATH, not FFMPEG_DIR — FFMPEG_DIR bypasses pkg-config and
+# would drop the -lz that the zlib-backed decoders (e.g. PNG) need on macOS.
+# Without this feature the build falls back to a system/Homebrew FFmpeg (dev only).
+static-media = ["ffmpeg-next/static"]
+# ffmpeg-next v8 wraps FFmpeg 8.x headers; we pin the matching source in
+# src-tauri/FFMPEG_VERSION and build it ourselves.
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+agentic-checker = { path = "checker" }
+tauri = { version = "2", features = ["protocol-asset"] }
+tauri-plugin-opener = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml = "0.9"
+# preserve_order is REQUIRED: outfit declaration order is behavioral
+# (items[0] is the fallback default; the selector lists candidates in order).
+toml = { version = "0.8", features = ["preserve_order"] }
+thiserror = "1"
+directories = "5"
+tokio = { version = "1", features = ["fs", "sync", "process", "time", "io-util", "rt", "macros", "net"] }
+chrono = { version = "0.4", features = ["serde"] }
+reqwest = { version = "0.12", features = ["stream", "json"] }
+futures-util = "0.3"
+uuid = { version = "1", features = ["v4"] }
+log = "0.4"
+rand = "0.8"
+regex = "1"
+# Native message dialog for pre-Tauri startup failures (unresolvable data dir).
+# The failure happens before the Tauri Builder runs, so the dialog plugin isn't
+# an option. gtk3 backs the synchronous dialog on Linux (GTK is already a Tauri
+# system requirement there); macOS/Windows use the OS dialogs directly.
+rfd = { version = "0.15", default-features = false, features = ["gtk3"] }
+
+# Memory storage (MV2 format adapted from memvid)
+bincode = { version = "2", features = ["serde"] }
+blake3 = "1"
+fs2 = "0.4"
+zstd = "0.14"
+memmap2 = "0.9"
+memchr = "2"
+unicode-normalization = "0.1"
+unicode-segmentation = "1"
+tracing = "0.1"
+atomic-write-file = "0.2"
+smallvec = { version = "1", features = ["serde"] }
+
+# Model downloads
+url = "2"
+# Download checksums (analysis::download::Sha256Hasher). ring, already in the
+# tree via rustls, detects ARM SHA2 at runtime on Windows on Arm too; sha2's
+# cpufeatures cannot, so it hashed in software there. sha2 is a dev-dependency
+# below (independent cross-check in tests).
+ring = "0.17"
+# Hugging Face Xet transport — chunk downloads via cas-server/transfer.xethub.hf.co,
+# open to anonymous users (the plain /resolve/ CDN path 403s on per-IP quotas).
+# Use the lower-level range stream with our durable partial writer. New
+# transfers attach no disk cache; a read-only adapter consumes legacy chunks.
+# Exact pins; xet-client defaults to rustls (no OpenSSL).
+xet-client = "=1.5.3"
+xet-data = "=1.5.3"
+xet-runtime = "=1.5.3"
+# Types needed to wrap Xet's network callbacks without counting cache reads.
+xet-core-structures = "=1.5.3"
+async-trait = "0.1"
+bytes = "1"
+
+# FFmpeg media decoding (video frame extraction, audio, media probe).
+# We link our OWN minimal decode-only LGPL build (scripts/build-ffmpeg.sh →
+# src-tauri/vendor/ffmpeg-<triple>), static-linked via the `static-media` feature.
+# `default-features = false` drops avfilter/avdevice/postproc, which we don't use —
+# so the vendored build needn't produce those libs (smaller, simpler static link).
+ffmpeg-next = { version = "8", default-features = false, features = [
+    "codec",
+    "format",
+    "software-scaling",
+    "software-resampling",
+] }
+
+# Media analysis (CLIP / SigLIP2 + VLM pipeline)
+# `download-binaries` fetches a prebuilt, statically-linked ONNX Runtime at build
+# time (from pyke's CDN, hash-verified) so the app is self-contained — no system
+# onnxruntime needed. `tls-rustls` gives that download a pure-Rust TLS provider
+# (ring), so the build needs no system OpenSSL on any platform (build-time only).
+# See src-tauri/.cargo/config.toml.
+ort = { version = "2.0.0-rc.12", default-features = false, features = ["std", "ndarray", "download-binaries", "tls-rustls"] }
+ndarray = "0.17"
+# The decoder set matches IMAGE_EXTENSIONS (src-tauri/src/fs/walk.rs) — every
+# listed format must decode for CLIP/VLM. TIFF is not listed (Windows/Linux web
+# views can't display it). AVIF is decoded outside the `image` crate (its
+# `avif-native` needs a native libdav1d): `avif-parse` reads the container and
+# `rav1d` — the pure-Rust port of dav1d — decodes the AV1 still
+# (src-tauri/src/media/avif.rs).
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "gif", "bmp"] }
+avif-parse = "2.1"
+# No `asm` feature: the x86 assembly needs `nasm` on PATH at cargo-build time
+# (the Windows/Linux app builds don't have it) and the 1.1.0 crate package
+# can't build its arm64 assembly (missing src/arm/asm-offsets.h). Pure Rust is
+# identical on all three OSes and fast enough for one still per file.
+rav1d = { version = "1.1", default-features = false, features = ["bitdepth_8", "bitdepth_16"] }
+# rav1d reports "send more data / fetch a picture first" as -EAGAIN (per-OS value).
+libc = "0.2"
+base64 = "0.22"
+tokenizers = { version = "0.21", default-features = false, features = ["onig"] }
+rayon = "1.10"
+
+# `.mv2` scale gate + measurement harness:
+# no harness so the same binary is the fast gated test (no args) and the
+# long measurement mode (`-- long <scratch-dir>`), which plain `cargo test`
+# never runs.
+[[test]]
+name = "mv2_scale"
+harness = false
+
+# Media-index scale gate + measurement harness (10k-image character plan):
+# no args = fast gate; `encode` / `bench` / `walk` / `retrieval` modes measure.
+[[test]]
+name = "media_scale"
+harness = false
+
+# Do image/description vectors made on one machine work on another? No args =
+# fast check of the comparison maths; `export` / `compare` modes measure.
+[[test]]
+name = "vector_portability"
+harness = false
+
+[dev-dependencies]
+tempfile = "3"
+# Expected digests in download tests — an implementation independent of the
+# ring-backed production hasher. 0.11: no `asm` feature (0.10's built the
+# sha2-asm C crate, which MSVC cannot assemble — it broke Windows builds).
+sha2 = "0.11"
+# multi_thread flavor for the ignored live-network xet test (analysis::xet::tests)
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
+
+[target.'cfg(unix)'.dependencies]
+nix = { version = "0.29", features = ["signal", "process"] }
+
+[target.'cfg(any(target_os = "macos", target_os = "linux"))'.dependencies]
+# Native gamepad bridge (word wheel controller input): gilrs reads pads at the
+# HID/evdev level, lib.rs emits state to the webview, and src/lib/gamepadBridge.ts
+# polyfills the standard Gamepad API where the webview lacks it (WKWebView,
+# WebKitGTK). Windows WebView2 has the native API — no bridge compiled there.
+# Linux build prereq: libudev-dev.
+gilrs = "0.11"
+
+# Unoptimized SHA intrinsics are CPU-bound even on Apple Silicon (~75 MB/s).
+# Optimize the checksum stack in dev/test while keeping app code debuggable.
+[profile.dev.package.sha2]
+opt-level = 3
+
+[profile.dev.package.digest]
+opt-level = 3
+
+[profile.dev.package.block-buffer]
+opt-level = 3
+
+# The image stack too: decoding a 12 MP JPEG and shrinking it for the VLM took
+# ~10 s per photo unoptimized vs well under 1 s optimized (measured
+# 2026-10-04). Nobody debugs these crates; app code stays debuggable. Keep
+# per-pixel calls from app code non-generic (see `vlm::prepare_image`) so the
+# loops are compiled here, not in the debug app crate.
+[profile.dev.package.image]
+opt-level = 3
+
+[profile.dev.package.zune-jpeg]
+opt-level = 3
+
+[profile.dev.package.zune-core]
+opt-level = 3
+
+[profile.dev.package.png]
+opt-level = 3
+
+[profile.dev.package.fdeflate]
+opt-level = 3
+
+[profile.dev.package.miniz_oxide]
+opt-level = 3
+
+[profile.dev.package.image-webp]
+opt-level = 3
+
+[profile.dev.package.rav1d]
+opt-level = 3
+
+[profile.dev.package.avif-parse]
+opt-level = 3
+
+[profile.dev.package.gif]
+opt-level = 3
+
+[profile.dev.package.weezl]
+opt-level = 3
+
+[profile.dev.package.moxcms]
+opt-level = 3

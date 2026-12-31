@@ -1,0 +1,52 @@
+name: Story or character feedback
+description: You made (or tried to make) a story or character. Tell us what worked and what you needed.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This helps us decide what to improve next. If the app broke, stalled or lost
+        state, use the bug report instead.
+        Issues are public. Check what you paste or attach for personal content, and leave
+        out a character's `memories/` folder.
+  - type: dropdown
+    id: about
+    attributes:
+      label: What is this about?
+      options:
+        - Making a story
+        - Making a character
+        - Playing a story
+        - The authoring guide or story checker
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: What were you trying to do?
+      description: The scene, character or moment you had in mind.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What worked, and what got in the way?
+      description: Include anything you couldn't find, had to work around, or wished existed.
+    validations:
+      required: true
+  - type: input
+    id: tools
+    attributes:
+      label: How did you write it? (optional)
+      description: By hand, or with an AI agent. If an agent, which one?
+  - type: input
+    id: model
+    attributes:
+      label: Chat model (optional)
+      description: The model the characters were using (Model Manager), if the feedback is about what they said.
+  - type: textarea
+    id: example
+    attributes:
+      label: Example (optional)
+      description: A short piece of the .ink or .toml file, or a link to your story or character.
+      render: text

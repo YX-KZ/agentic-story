@@ -1,0 +1,20 @@
+### 26B-A4B Q4_K_M — this machine — app default
+--model <REPO>\models\gemma-4-26B-A4B-it-UD-Q4_K_M.gguf --port 52675 --host 127.0.0.1 --ctx-size 57344 --batch-size 512 --ubatch-size 512 --parallel 7 --no-kv-unified --cache-ram 0 --cont-batching --fit on --cache-prompt --reasoning off -lv 4
+
+0.00.116.121 I ggml_cuda_init: found 1 CUDA devices (Total VRAM: 20840 MiB):
+0.00.116.245 I   Device 0: <GPU>, compute capability 12.1, VMM: yes, VRAM: 20840 MiB
+0.00.176.841 I common_params_fit_impl: getting device memory data for initial parameters:
+0.00.629.439 I common_params_fit_impl: projected to use 19521 MiB of device memory vs. 20708 MiB of free device memory
+0.00.629.449 I common_params_fit_impl: will leave 1186 >= 1024 MiB of free device memory, no changes needed
+0.00.629.453 I common_fit_params: successfully fit params to free device memory
+0.00.629.461 I common_fit_params: fitting params to free memory took 0.45 seconds
+0.00.721.825 I llama_prepare_model_devices: using device CUDA0 (<GPU>) (000f:01:00.0) - 20716 MiB free
+0.01.002.450 I load_tensors: loading model tensors, this can take a while... (load_mode = none)
+0.01.977.247 I load_tensors: offloaded 31/31 layers to GPU
+0.01.977.260 I load_tensors:        CUDA0 model buffer size = 16147.43 MiB
+0.01.977.269 I load_tensors:    CUDA_Host model buffer size =   748.00 MiB
+0.10.462.233 I llama_context:  CUDA_Host  output buffer size =     7.00 MiB
+0.12.112.594 I llama_kv_cache:      CUDA0 KV buffer size =  1120.00 MiB
+0.14.475.660 I llama_kv_cache:      CUDA0 KV buffer size =  2100.00 MiB
+0.14.499.817 I sched_reserve:      CUDA0 compute buffer size =   154.31 MiB
+0.14.500.088 I sched_reserve:  CUDA_Host compute buffer size =    31.90 MiB

@@ -1,0 +1,110 @@
+# Per-machine Claude Code settings (absolute home paths — never committed)
+.claude/settings.local.json
+
+# Reference repos (large, local only)
+jan-reference/
+llama-cpp-reference/
+memvid-reference/
+
+# Build artifacts
+build/
+target/
+node_modules/
+dist/
+.svelte-kit/
+
+# Vendored FFmpeg (built locally / in CI by scripts/build-ffmpeg.sh — never committed)
+src-tauri/vendor/
+
+# Models (too large for git)
+models/
+
+# Character media (user content, not code)
+characters/**/*.jpg
+characters/**/*.jpeg
+characters/**/*.png
+characters/**/*.gif
+characters/**/*.webp
+characters/**/*.mp4
+characters/**/*.mov
+characters/**/*.webm
+characters/**/*.txt
+characters/**/.clip_index.bin
+characters/**/image_vectors.bin
+characters/**/image_vectors.bin.unusable-*
+# Shipped characters' images + captions ARE content (bundled and seeded).
+# Strip image-generator metadata (prompt/workflow) before a public release.
+!characters/aria_vale_base/*.jpeg
+!characters/aria_vale_base/thumbnail.jpg
+!characters/aria_vale_base/*.txt
+!characters/aria_vale_base/image_vectors.bin
+!characters/sarah_baker_base/*.jpeg
+!characters/sarah_baker_base/thumbnail.jpg
+!characters/sarah_baker_base/*.txt
+!characters/sarah_baker_base/image_vectors.bin
+# Generated per-story analysis caches (derived data, never committed)
+stories/**/.clip_index.bin
+stories/**/image_vectors.bin
+stories/**/image_vectors.bin.unusable-*
+# The shipped samples' image vectors ARE content: they spare every player the
+# indexing (src-tauri/tests/shipped_image_vectors.rs updates and checks them).
+!stories/_showcase/image_vectors.bin
+!stories/_coach_workout/characters/reyes_mendez_coach/image_vectors.bin
+stories/**/.vlm_failed
+# Conformance/recipe fixtures have no cast folders: the
+# app generates stories/<x>/characters/<slot>/ for their CHARACTERS-block
+# slots when a dev plays one — never commit those.
+stories/conformance_*/characters/
+stories/recipe_*/characters/
+# Replaced library characters moved aside by a replace-promotion.
+characters/.replaced/
+# Local-only character copies, to be removed — never commit anything in them.
+characters/sarah_beach/
+characters/sarah_grocery/
+
+# Story media (user content)
+stories/**/media/
+
+# User data (runtime state, not code)
+userdata/
+*.mv2
+*.mv2.idx
+*.embeddings.bin
+# One-time pre-mv3 backups (2026-10-01 format break; deleted by hand, never committed)
+*.pre-mv3-*
+
+# Play-generated state (regenerated/mutated every playthrough, not code).
+# Play data lives in a memories/ folder: a character's own, a story's own,
+# and each of a story's cast members' own. Nothing in any memories/ folder is
+# ever committed (src/lib/trackedPlayerData.test.ts checks). The *_state.yml
+# and stats.yaml lines cover files left at a folder root by an earlier layout.
+characters/**/memories/
+stories/**/memories/
+characters/**/*_state.yml
+stories/**/characters/**/*_state.yml
+stories/**/stats.yaml
+
+# Golden player-data fixtures are the ONE exception (AGENTS.md §9):
+# synthetic, builder-generated, byte-frozen.
+!src-tauri/tests-fixtures/player_data/
+!src-tauri/tests-fixtures/player_data/**
+!src-tauri/tests-fixtures/player_data/**/*.mv2
+!src-tauri/tests-fixtures/player_data/**/*.mv2.idx
+!src-tauri/tests-fixtures/player_data/**/*.embeddings.bin
+!src-tauri/tests-fixtures/player_data/**/*_state.yml
+!src-tauri/tests-fixtures/player_data/**/memories/
+!src-tauri/tests-fixtures/player_data/**/memories/**
+!src-tauri/tests-fixtures/player_data/**/stats.yaml
+
+# Process files
+*.pid
+
+# OS files
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+
+# Authoring-kit site build output (pre-built at release, never committed)
+authoring-kit/book/

@@ -1,0 +1,5 @@
+#:schema ../../../../characters/character.schema.json
+# agentic-story: generated from the CHARACTERS block — edit the block, not this file. hash=b08ef239c1c440d59b0fda7a12f9da3546be607bed58b5b37fff1fadb7c79662
+name = "Workout Trainer"
+tags = ["outfits", "demo"]
+personality = "A fitness coach demonstrating series outfits and outfit transitions."

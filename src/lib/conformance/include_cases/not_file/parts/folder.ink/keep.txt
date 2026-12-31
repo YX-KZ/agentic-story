@@ -1,0 +1,1 @@
+This folder is named like an .ink file on purpose (include case "not_file").

@@ -1,0 +1,45 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#2b2350"/>
+      <stop offset="1" stop-color="#151028"/>
+    </linearGradient>
+    <linearGradient id="amber" x1="312" y1="220" x2="512" y2="540" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffc94f"/>
+      <stop offset="1" stop-color="#ff9930"/>
+    </linearGradient>
+    <linearGradient id="page" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#f7f1e1"/>
+      <stop offset="1" stop-color="#ddd2bb"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="512" cy="360" r="330" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffb84d" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#ffb84d" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- squircle background -->
+  <rect x="64" y="64" width="896" height="896" rx="208" fill="url(#bg)"/>
+  <circle cx="512" cy="380" r="330" fill="url(#glow)"/>
+
+  <!-- open book: cover (darker, offset down), then pages -->
+  <path d="M512 618 C 450 578, 352 572, 252 598 L252 776 C 352 750, 450 756, 512 796
+           C 574 756, 672 750, 772 776 L772 598 C 672 572, 574 578, 512 618 Z"
+        fill="#8a7a5c"/>
+  <path d="M512 600 C 455 562, 360 556, 268 580 L268 752 C 360 728, 455 734, 512 772 Z"
+        fill="url(#page)"/>
+  <path d="M512 600 C 569 562, 664 556, 756 580 L756 752 C 664 728, 569 734, 512 772 Z"
+        fill="url(#page)"/>
+
+  <!-- speech bubble with tail -->
+  <rect x="312" y="216" width="400" height="244" rx="86" fill="url(#amber)"/>
+  <path d="M448 440 L576 440 L496 556 Z" fill="url(#amber)"/>
+
+  <!-- sparkle cutout -->
+  <path d="M512 254 C 521 308, 538 325, 594 334 C 538 343, 521 360, 512 414
+           C 503 360, 486 343, 430 334 C 486 325, 503 308, 512 254 Z"
+        fill="#1d1535"/>
+  <path d="M612 270 C 615 288, 621 294, 640 297 C 621 300, 615 306, 612 324
+           C 609 306, 603 300, 584 297 C 603 294, 609 288, 612 270 Z"
+        fill="#1d1535"/>
+</svg>

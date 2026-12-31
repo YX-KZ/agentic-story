@@ -1,0 +1,2 @@
+clip, short, loop, animation, test
+A very short test clip for loop testing. Brief repeating pattern.

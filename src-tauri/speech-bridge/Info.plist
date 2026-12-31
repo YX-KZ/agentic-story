@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Embedded directly INTO the speech-bridge executable's __TEXT,__info_plist
+  section by scripts/build-speech-bridge.sh — it is not a loose file at runtime.
+
+  Why this exists: TCC normally attributes a subprocess's microphone access to
+  the responsible parent process (Agentic Story), and that is the intended
+  behaviour. But a bare Mach-O helper has no Info.plist of its own, and macOS
+  *terminates* a process that touches the microphone with no usage-description
+  string — it does not fall back to a dialog. So if attribution ever landed on
+  this helper directly, dictation would die silently with no prompt at all.
+
+  Embedding the key makes that failure mode impossible: worst case the user
+  sees a sensible sentence instead of a vanished feature.
+
+  CFBundleIdentifier is required alongside it for TCC to key the grant.
+-->
+<plist version="1.0">
+<dict>
+	<key>CFBundleIdentifier</key>
+	<string>com.agenticstory.desktop.speech-bridge</string>
+	<key>CFBundleName</key>
+	<string>Agentic Story Dictation</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Agentic Story listens only while you hold the talk button, so you can speak your reply instead of typing it. Your speech is turned into text on this Mac using Apple's on-device speech engine — the audio is never saved and never leaves your computer.</string>
+</dict>
+</plist>

@@ -1,0 +1,3 @@
+# Standalone cargo runs (the app build resolves this crate via path dep)
+/target/
+Cargo.lock

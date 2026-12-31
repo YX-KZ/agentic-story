@@ -1,0 +1,244 @@
+{
+  "bad_paths": {
+    "resolve": {
+      "files": [],
+      "problems": [
+        {"code": "include-empty", "severity": "error", "line": 5, "path": null, "file": null, "detail": null, "other_line": null},
+        {"code": "include-empty", "severity": "error", "line": 6, "path": null, "file": null, "detail": null, "other_line": null},
+        {"code": "include-quoted", "severity": "error", "line": 7, "path": "\"parts/a.ink\"", "file": null, "detail": null, "other_line": null},
+        {"code": "include-backslash", "severity": "error", "line": 8, "path": "parts\\a.ink", "file": null, "detail": null, "other_line": null},
+        {"code": "include-network", "severity": "error", "line": 9, "path": "\\\\server\\share\\a.ink", "file": null, "detail": null, "other_line": null},
+        {"code": "include-absolute", "severity": "error", "line": 10, "path": "/etc/hosts.ink", "file": null, "detail": null, "other_line": null},
+        {"code": "include-absolute", "severity": "error", "line": 11, "path": "~/a.ink", "file": null, "detail": null, "other_line": null},
+        {"code": "include-drive", "severity": "error", "line": 12, "path": "C:/stories/a.ink", "file": null, "detail": null, "other_line": null},
+        {"code": "include-slashes", "severity": "error", "line": 13, "path": "parts/a.ink/", "file": null, "detail": null, "other_line": null},
+        {"code": "include-parent", "severity": "error", "line": 14, "path": "../other/a.ink", "file": null, "detail": null, "other_line": null},
+        {"code": "include-parent", "severity": "error", "line": 15, "path": "parts/../../a.ink", "file": null, "detail": null, "other_line": null},
+        {"code": "include-dot", "severity": "error", "line": 16, "path": "./parts/a.ink", "file": null, "detail": null, "other_line": null},
+        {"code": "include-hidden", "severity": "error", "line": 17, "path": ".hidden/a.ink", "file": null, "detail": null, "other_line": null},
+        {"code": "include-chars", "severity": "error", "line": 18, "path": "parts/my file.ink", "file": null, "detail": null, "other_line": null},
+        {"code": "include-chars", "severity": "error", "line": 19, "path": "parts/café.ink", "file": null, "detail": null, "other_line": null},
+        {"code": "include-chars", "severity": "error", "line": 20, "path": "parts/a.ink.", "file": null, "detail": null, "other_line": null},
+        {"code": "include-not-ink", "severity": "error", "line": 21, "path": "parts/a.txt", "file": null, "detail": null, "other_line": null},
+        {"code": "include-not-ink", "severity": "error", "line": 22, "path": "parts/A.INK", "file": null, "detail": null, "other_line": null},
+        {"code": "include-reserved-name", "severity": "error", "line": 23, "path": "con.ink", "file": null, "detail": "con.ink", "other_line": null},
+        {"code": "include-reserved-name", "severity": "error", "line": 24, "path": "parts/NUL.backup.ink", "file": null, "detail": "NUL.backup.ink", "other_line": null},
+        {"code": "include-too-deep", "severity": "error", "line": 25, "path": "a/b/c/d/e/f.ink", "file": null, "detail": null, "other_line": null},
+        {"code": "include-entry-name", "severity": "error", "line": 26, "path": "bad_paths.ink", "file": null, "detail": "bad_paths.ink", "other_line": null},
+        {"code": "include-entry-name", "severity": "error", "line": 27, "path": "main.ink", "file": null, "detail": "main.ink", "other_line": null},
+        {"code": "include-entry-name", "severity": "error", "line": 28, "path": "Story.ink", "file": null, "detail": "Story.ink", "other_line": null}
+      ]
+    },
+    "check": {
+      "compiled": false,
+      "diagnostics": [
+        {"rule": "include-path", "severity": "error", "line": 5, "file": null},
+        {"rule": "include-path", "severity": "error", "line": 6, "file": null},
+        {"rule": "include-path", "severity": "error", "line": 7, "file": null},
+        {"rule": "include-path", "severity": "error", "line": 8, "file": null},
+        {"rule": "include-path", "severity": "error", "line": 9, "file": null},
+        {"rule": "include-path", "severity": "error", "line": 10, "file": null},
+        {"rule": "include-path", "severity": "error", "line": 11, "file": null},
+        {"rule": "include-path", "severity": "error", "line": 12, "file": null},
+        {"rule": "include-path", "severity": "error", "line": 13, "file": null},
+        {"rule": "include-path", "severity": "error", "line": 14, "file": null},
+        {"rule": "include-path", "severity": "error", "line": 15, "file": null},
+        {"rule": "include-path", "severity": "error", "line": 16, "file": null},
+        {"rule": "include-path", "severity": "error", "line": 17, "file": null},
+        {"rule": "include-path", "severity": "error", "line": 18, "file": null},
+        {"rule": "include-path", "severity": "error", "line": 19, "file": null},
+        {"rule": "include-path", "severity": "error", "line": 20, "file": null},
+        {"rule": "include-path", "severity": "error", "line": 21, "file": null},
+        {"rule": "include-path", "severity": "error", "line": 22, "file": null},
+        {"rule": "include-path", "severity": "error", "line": 23, "file": null},
+        {"rule": "include-path", "severity": "error", "line": 24, "file": null},
+        {"rule": "include-path", "severity": "error", "line": 25, "file": null},
+        {"rule": "include-path", "severity": "error", "line": 26, "file": null},
+        {"rule": "include-path", "severity": "error", "line": 27, "file": null},
+        {"rule": "include-path", "severity": "error", "line": 28, "file": null}
+      ]
+    }
+  },
+  "basic": {
+    "resolve": {
+      "files": [{"path": "parts/vars.ink", "line": 5}, {"path": "parts/scene.ink", "line": 6}],
+      "problems": []
+    },
+    "check": {
+      "compiled": true,
+      "diagnostics": []
+    }
+  },
+  "block_in_chapter": {
+    "resolve": {
+      "files": [{"path": "chapter.ink", "line": 5}],
+      "problems": []
+    },
+    "check": {
+      "compiled": false,
+      "diagnostics": [
+        {"rule": "include-file-content", "severity": "error", "line": 1, "file": "chapter.ink"}
+      ]
+    }
+  },
+  "duplicates": {
+    "resolve": {
+      "files": [{"path": "parts/a.ink", "line": 5}],
+      "problems": [
+        {"code": "include-duplicate", "severity": "error", "line": 6, "path": "parts/a.ink", "file": null, "detail": "parts/a.ink", "other_line": 5},
+        {"code": "include-case-clash", "severity": "error", "line": 7, "path": "Parts/a.ink", "file": null, "detail": "parts/a.ink", "other_line": 5}
+      ]
+    },
+    "check": {
+      "compiled": false,
+      "diagnostics": [
+        {"rule": "include-placement", "severity": "error", "line": 6, "file": null},
+        {"rule": "include-placement", "severity": "error", "line": 7, "file": null}
+      ]
+    }
+  },
+  "escape": {
+    "resolve": {
+      "files": [],
+      "problems": [
+        {"code": "include-parent", "severity": "error", "line": 6, "path": "../basic/parts/scene.ink", "file": null, "detail": null, "other_line": null}
+      ]
+    },
+    "check": {
+      "compiled": false,
+      "diagnostics": [
+        {"rule": "include-path", "severity": "error", "line": 6, "file": null}
+      ]
+    }
+  },
+  "header_content": {
+    "resolve": {
+      "files": [{"path": "chapter.ink", "line": 5}],
+      "problems": []
+    },
+    "check": {
+      "compiled": false,
+      "diagnostics": [
+        {"rule": "include-file-content", "severity": "error", "line": 4, "file": "chapter.ink"}
+      ]
+    }
+  },
+  "metadata_in_chapter": {
+    "resolve": {
+      "files": [{"path": "chapter.ink", "line": 6}],
+      "problems": []
+    },
+    "check": {
+      "compiled": false,
+      "diagnostics": [
+        {"rule": "include-file-content", "severity": "error", "line": 1, "file": "chapter.ink"}
+      ]
+    }
+  },
+  "missing": {
+    "resolve": {
+      "files": [{"path": "parts/real.ink", "line": 7}],
+      "problems": [
+        {"code": "include-missing", "severity": "error", "line": 5, "path": "parts/nope.ink", "file": null, "detail": null, "other_line": null},
+        {"code": "include-missing", "severity": "error", "line": 6, "path": "nofolder/a.ink", "file": null, "detail": null, "other_line": null}
+      ]
+    },
+    "check": {
+      "compiled": false,
+      "diagnostics": [
+        {"rule": "include-not-found", "severity": "error", "line": 5, "file": null},
+        {"rule": "include-not-found", "severity": "error", "line": 6, "file": null}
+      ]
+    }
+  },
+  "nested": {
+    "resolve": {
+      "files": [{"path": "chapter.ink", "line": 5}],
+      "problems": [
+        {"code": "ink-file-not-included", "severity": "warning", "line": null, "path": null, "file": "other.ink", "detail": null, "other_line": null}
+      ]
+    },
+    "check": {
+      "compiled": false,
+      "diagnostics": [
+        {"rule": "include-placement", "severity": "error", "line": 1, "file": "chapter.ink"},
+        {"rule": "include-placement", "severity": "error", "line": 5, "file": "chapter.ink"},
+        {"rule": "ink-file-not-included", "severity": "warning", "line": 1, "file": "other.ink"}
+      ]
+    }
+  },
+  "not_file": {
+    "resolve": {
+      "files": [],
+      "problems": [
+        {"code": "include-not-file", "severity": "error", "line": 4, "path": "parts/folder.ink", "file": null, "detail": null, "other_line": null}
+      ]
+    },
+    "check": {
+      "compiled": false,
+      "diagnostics": [
+        {"rule": "include-not-found", "severity": "error", "line": 4, "file": null}
+      ]
+    }
+  },
+  "open_comment": {
+    "resolve": {
+      "files": [{"path": "chapter.ink", "line": 5}],
+      "problems": []
+    },
+    "check": {
+      "compiled": false,
+      "diagnostics": [
+        {"rule": "include-file-content", "severity": "error", "line": null, "file": "chapter.ink"}
+      ]
+    }
+  },
+  "position": {
+    "resolve": {
+      "files": [{"path": "parts/a.ink", "line": 7}],
+      "problems": [
+        {"code": "include-position", "severity": "error", "line": 13, "path": null, "file": null, "detail": null, "other_line": null},
+        {"code": "include-position", "severity": "error", "line": 14, "path": null, "file": null, "detail": null, "other_line": null}
+      ]
+    },
+    "check": {
+      "compiled": false,
+      "diagnostics": [
+        {"rule": "include-placement", "severity": "error", "line": 13, "file": null},
+        {"rule": "include-placement", "severity": "error", "line": 14, "file": null}
+      ]
+    }
+  },
+  "unused": {
+    "resolve": {
+      "files": [{"path": "a.ink", "line": 6}],
+      "problems": [
+        {"code": "ink-file-not-included", "severity": "warning", "line": null, "path": null, "file": "b.ink", "detail": null, "other_line": null},
+        {"code": "ink-file-not-included", "severity": "warning", "line": null, "path": null, "file": "sub/c.ink", "detail": null, "other_line": null}
+      ]
+    },
+    "check": {
+      "compiled": true,
+      "diagnostics": [
+        {"rule": "ink-file-not-included", "severity": "warning", "line": 1, "file": "b.ink"},
+        {"rule": "ink-file-not-included", "severity": "warning", "line": 1, "file": "sub/c.ink"}
+      ]
+    }
+  },
+  "wrong_case": {
+    "resolve": {
+      "files": [],
+      "problems": [
+        {"code": "include-case", "severity": "error", "line": 7, "path": "parts/chapter.ink", "file": null, "detail": "parts/Chapter.ink", "other_line": null},
+        {"code": "include-case", "severity": "error", "line": 8, "path": "Parts/other.ink", "file": null, "detail": "parts/other.ink", "other_line": null}
+      ]
+    },
+    "check": {
+      "compiled": false,
+      "diagnostics": [
+        {"rule": "include-not-found", "severity": "error", "line": 7, "file": null},
+        {"rule": "include-not-found", "severity": "error", "line": 8, "file": null}
+      ]
+    }
+  }
+}

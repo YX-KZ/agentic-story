@@ -1,0 +1,441 @@
+name: Release
+
+# Builds every supported platform.
+#   - Push a version tag (v0.90-beta.1, v0.90-rc.1, v0.90, ...): the full CI
+#     gate runs first, then every platform builds and attaches its download
+#     to a DRAFT GitHub release, published by hand after the smoke test. A tag
+#     with a `-` (beta, rc) is marked as a pre-release. The release holds one
+#     file per platform (two for Linux: .deb and .AppImage) and nothing else.
+#   - Run it manually (Actions -> Release -> Run workflow): the same builds,
+#     uploaded as workflow artifacts. No release is created.
+# These are the only builds that are ever published: local builds may contain
+# paths from the machine that built them.
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  gate:
+    uses: ./.github/workflows/ci.yml
+
+  # The empty draft the builds attach their files to. Made once, up front, so
+  # four parallel jobs don't race to create it. A manual run skips the step.
+  draft:
+    needs: gate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - name: Create the draft release (tag push)
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          # Re-running the workflow keeps the existing release.
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $TAG already exists"; exit 0
+          fi
+          LLAMA=$(tr -d '[:space:]' < src-tauri/LLAMA_VERSION)
+          FFMPEG=$(tr -d '[:space:]' < src-tauri/FFMPEG_VERSION)
+          # The version people see has two numbers, the second with two digits:
+          # 1.1.0 → 1.01 (src/lib/appVersion.ts). The tag must be of the app's
+          # own version, or the file names would be of another release.
+          IFS=. read -r MAJOR MINOR _ < <(node -p "require('./package.json').version")
+          VERSION=$(printf '%d.%02d' "$MAJOR" "$MINOR")
+          if [[ "$TAG" != "v$VERSION" && "$TAG" != "v$VERSION-"* ]]; then
+            echo "Tag $TAG doesn't match the app version: use v$VERSION or v$VERSION-rc.N"; exit 1
+          fi
+          NAME="AgenticStory-v$VERSION"
+          # What changed, written and approved before the tag is pushed. Its
+          # first line names the release, so an older one's text can't go out
+          # again.
+          NOTES=.github/RELEASE_NOTES.md
+          if [[ "$(head -n 1 "$NOTES" | tr -d '\r')" != "<!-- release: $TAG -->" ]]; then
+            echo "$NOTES is not for $TAG: its first line must be <!-- release: $TAG -->"; exit 1
+          fi
+          URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$TAG"
+          # 0.x releases are the Preview.
+          title="Agentic Story $TAG"
+          [[ "$TAG" == v0.* ]] && title="Agentic Story Preview $TAG"
+          flags=(--draft --verify-tag)
+          [[ "$TAG" == *-* ]] && flags+=(--prerelease)
+          cat "$NOTES" > "$RUNNER_TEMP/notes.md"
+          cat >> "$RUNNER_TEMP/notes.md" <<EOF
+
+          ## Download
+          - Mac (Apple Silicon): [$NAME-Mac.dmg]($URL/$NAME-Mac.dmg)
+          - Windows: [$NAME-Windows.exe]($URL/$NAME-Windows.exe)
+          - Windows on Arm (RTX Spark): [$NAME-Windows-Arm.exe]($URL/$NAME-Windows-Arm.exe)
+          - Linux x64 (untested): [$NAME-Linux.deb]($URL/$NAME-Linux.deb) for Ubuntu and Debian, [$NAME-Linux.AppImage]($URL/$NAME-Linux.AppImage) for others
+
+          On Windows, NVIDIA graphics cards need driver 620 or newer.
+
+          **First run:** The app will prompt you to download a chat model (4–22 GB, depending on your computer).
+          Models are stored in your user folder and never leave your device.
+
+          **Unsigned builds:** this project never code-signs. On macOS, close the warning on
+          first launch, then System Settings → Privacy & Security → Open Anyway. On Windows,
+          More info → Run anyway.
+
+          <sub>Built with llama.cpp $LLAMA and FFmpeg $FFMPEG (decode-only static, LGPL-2.1+).</sub>
+          EOF
+          gh release create "$TAG" "${flags[@]}" --title "$title" \
+            --notes-file "$RUNNER_TEMP/notes.md" --repo "$GITHUB_REPOSITORY"
+
+  build:
+    needs: draft
+    permissions:
+      contents: write
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+
+          # ── macOS Apple Silicon ──────────────────────────────
+          # macos-26 has the SDK the dictation helper needs. The app itself
+          # still runs on older macOS versions.
+          - platform: macos-26
+            target: aarch64-apple-darwin
+            # app too: the verify step checks the .app, and Tauri deletes it
+            # when only the dmg is asked for.
+            bundles: app,dmg
+            # scripts/build-mac.sh --stage-only stages llama-server + its
+            # dylibs and writes the frameworks list Tauri bundles.
+            extra_config: --config src-tauri/target/tauri.macos-runtime.conf.json
+
+          # macOS Intel (x86_64) is intentionally unsupported — Agentic Story is
+          # Apple-Silicon-only.
+
+          # ── Linux x64 ────────────────────────────────────────
+          # scripts/build-linux.sh --stage-only stages llama-server + its shared
+          # libraries and writes the config that installs them beside it.
+          - platform: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            bundles: deb,appimage
+            extra_config: --config src-tauri/target/tauri.linux-runtime.conf.json
+
+          # ── Windows x64 ──────────────────────────────────────
+          # llama-server.exe is a launcher since b11721 — the server lives in
+          # llama-server-impl.dll + its sibling DLLs, so a bare exe copy can't
+          # start. scripts/build-windows.ps1 -StageOnly stages the pinned zip
+          # (+ the app-local MSVC runtime) and writes the extra Tauri config
+          # that maps those DLLs beside the exe. FFmpeg is NOT part of that:
+          # it is our own static build, same as macOS/Linux (steps below).
+          - platform: windows-latest
+            target: x86_64-pc-windows-msvc
+            bundles: nsis
+            # Both backends in one installer: llama.cpp prefers CUDA on
+            # NVIDIA, Vulkan on AMD / Intel Arc. ~575 MB.
+            windows_backend: cuda+vulkan
+            msvc_arch: x64
+            msys_install: make diffutils nasm git
+            extra_config: --config src-tauri/target/tauri.windows-runtime.conf.json
+
+          # ── Windows on Arm ───────────────────────────────────
+          # Native aarch64-pc-windows-msvc (not ARM64EC). Same staging + config
+          # as x64, with the CUDA backend (NVIDIA RTX Spark).
+          # FFmpeg: build-ffmpeg.sh's arm64 host — MSVC arm64 + armasm64 via
+          # gas-preprocessor.pl (needs MSYS2 perl; no nasm). The hosted image
+          # must have the VS ARM64 tools + "C++ Clang tools" components (ring
+          # and the rquickjs/ffmpeg bindgen steps need clang/libclang);
+          # build-windows.ps1 stops with the component id if not.
+          - platform: windows-11-arm
+            target: aarch64-pc-windows-msvc
+            bundles: nsis
+            windows_backend: cuda
+            msvc_arch: arm64
+            msys_install: make diffutils perl git mingw-w64-clang-aarch64-pkgconf
+            extra_config: --config src-tauri/target/tauri.windows-runtime.conf.json
+
+    runs-on: ${{ matrix.platform }}
+
+    steps:
+      - uses: actions/checkout@v5
+
+      # The hosted image starts with little free disk, and our build plus its
+      # restored cache can fill it. These SDKs come preinstalled and are unused.
+      - name: Free disk space
+        if: runner.os == 'Linux'
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup
+          df -h /
+
+      # ── Toolchain setup ──────────────────────────────────────────────────────
+
+      - name: Setup Node 20
+        uses: actions/setup-node@v5
+        with:
+          node-version: 20
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v5
+        with:
+          version: 9
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Rust build cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+
+      - name: Install Linux system dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libappindicator3-dev \
+            librsvg2-dev \
+            libgtk-3-dev \
+            libudev-dev \
+            libssl-dev \
+            libvulkan1 \
+            patchelf \
+            pkg-config \
+            nasm \
+            zlib1g-dev
+
+      - name: Install pnpm dependencies
+        run: pnpm install --frozen-lockfile
+
+      # authoring-kit/book is a bundled resource — build the offline docs site.
+      - name: Build authoring-kit documentation site
+        shell: bash
+        run: |
+          command -v mdbook >/dev/null 2>&1 || cargo install mdbook --locked
+          pnpm docs:build
+
+      # ── llama-server binary ──────────────────────────────────────────────────
+
+      # The same staging as a local build: llama-server + its dylibs, the
+      # Contents/Frameworks rpath, and the generated frameworks list (the
+      # libraries llama-server links, found with otool).
+      - name: Stage macOS runtime (llama.cpp)
+        if: runner.os == 'macOS'
+        shell: bash
+        run: scripts/build-mac.sh --stage-only
+
+      # The dictation helper needs the macOS 26 SDK. The script skips cleanly
+      # when the runner's Xcode is older; the app is then built without it and
+      # dictation reports itself unavailable. The step summary says which.
+      - name: Build the dictation helper (macOS)
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          bash scripts/build-speech-bridge.sh
+          if [[ -f "src-tauri/binaries/speech-bridge-${{ matrix.target }}" ]]; then
+            echo "DICTATION_CONFIG=--config src-tauri/tauri.dictation.conf.json" >> "$GITHUB_ENV"
+            echo "Dictation helper: included" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::Dictation helper not built (runner lacks the macOS 26 SDK); this macOS build has no dictation"
+            echo "Dictation helper: NOT included (runner lacks the macOS 26 SDK)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Stage Linux runtime (llama.cpp)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: ./scripts/build-linux.sh --stage-only
+
+      # Windows: the staging script stages llama-server.exe + its DLLs (pinned
+      # LLAMA_VERSION, backend per matrix row) and the app-local MSVC runtime,
+      # and exports LIBCLANG_PATH for bindgen (ffmpeg-sys-next) to the build
+      # step. It does not touch FFmpeg.
+      - name: Stage Windows runtimes (llama.cpp, MSVC)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/build-windows.ps1 -Backend ${{ matrix.windows_backend }} -StageOnly
+
+      # ── FFmpeg (vendored decode-only LGPL static, all platforms) ─────────────
+      #
+      # Every platform builds our OWN minimal FFmpeg via scripts/build-ffmpeg.sh
+      # (pinned in src-tauri/FFMPEG_VERSION; license guard aborts if anything
+      # non-LGPL creeps in) and links it statically with --features static-media.
+      # PKG_CONFIG_PATH, never FFMPEG_DIR — FFMPEG_DIR bypasses pkg-config in
+      # ffmpeg-sys-next and drops the -lz that zlib-backed decoders need.
+
+      - name: Read pinned FFmpeg version
+        id: ffmpeg_ver
+        shell: bash
+        run: echo "version=$(cat src-tauri/FFMPEG_VERSION | tr -d '[:space:]')" >> $GITHUB_OUTPUT
+
+      - name: Cache vendored FFmpeg
+        uses: actions/cache@v5
+        with:
+          path: src-tauri/vendor/ffmpeg-${{ matrix.target }}
+          key: ffmpeg-${{ matrix.target }}-${{ steps.ffmpeg_ver.outputs.version }}-${{ hashFiles('scripts/build-ffmpeg.sh') }}
+
+      - name: Build vendored FFmpeg (macOS / Linux)
+        if: runner.os != 'Windows'
+        shell: bash
+        env:
+          # Without this, clang targets the runner's own macOS version. Same
+          # value as minimumSystemVersion in tauri.conf.json: the prebuilt ONNX
+          # Runtime needs 13.4, llama-server 13.3. Linux ignores it.
+          MACOSX_DEPLOYMENT_TARGET: '13.4'
+        run: |
+          ./scripts/build-ffmpeg.sh
+          echo "PKG_CONFIG_PATH=$PWD/src-tauri/vendor/ffmpeg-${{ matrix.target }}/lib/pkgconfig" >> $GITHUB_ENV
+
+      - name: Setup MSVC dev environment (Windows)
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: ${{ matrix.msvc_arch }}   # must match the host — build-ffmpeg.sh checks cl's target
+
+      - name: Setup MSYS2 (Windows)
+        if: runner.os == 'Windows'
+        id: msys2
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MSYS
+          path-type: inherit   # keeps cl/nmake from the MSVC env visible in the shell
+          install: ${{ matrix.msys_install }}
+
+      - name: Build vendored FFmpeg (Windows — MSVC via MSYS2)
+        if: runner.os == 'Windows'
+        shell: msys2 {0}
+        run: |
+          # coreutils' link.exe shadows MSVC's linker inside MSYS2 — remove it.
+          rm -f /usr/bin/link.exe
+          ./scripts/build-ffmpeg.sh
+          echo "PKG_CONFIG_PATH=$(cygpath -m "$PWD/src-tauri/vendor/ffmpeg-${{ matrix.target }}/lib/pkgconfig")" >> "$GITHUB_ENV"
+
+      # The cargo build (tauri-action, normal Windows shell) needs a pkg-config
+      # binary. Deliberately NOT putting MSYS2's usr/bin on GITHUB_PATH — its
+      # link.exe would shadow MSVC's linker in the cargo step.
+      - name: Install pkg-config for cargo (Windows x64)
+        if: runner.os == 'Windows' && matrix.msvc_arch == 'x64'
+        run: choco install pkgconfiglite --no-progress
+
+      # Windows on Arm uses MSYS2's native ARM64 pkgconf, as build-windows.ps1
+      # does locally (pkgconfiglite is an x86 build). PKG_CONFIG names the one
+      # exe, so clangarm64\bin and its own clang and GNU tools stay off PATH.
+      - name: Point cargo at pkg-config (Windows on Arm)
+        if: runner.os == 'Windows' && matrix.msvc_arch == 'arm64'
+        shell: pwsh
+        run: |
+          $pc = Join-Path '${{ steps.msys2.outputs.msys2-location }}' 'clangarm64\bin\pkg-config.exe'
+          if (-not (Test-Path $pc)) { Write-Error "pkg-config not found at $pc"; exit 1 }
+          "PKG_CONFIG=$pc" >> $env:GITHUB_ENV
+
+      # ── Tauri build ──────────────────────────────────────────────────────────
+
+      # Build only: without a tagName the action uploads nothing. The files are
+      # attached at the end, under their fixed names, once the checks pass.
+      - name: Build
+        uses: tauri-apps/tauri-action@v0
+        with:
+          args: >
+            --target ${{ matrix.target }}
+            --bundles ${{ matrix.bundles }}
+            --config src-tauri/tauri.release.conf.json
+            ${{ matrix.extra_config }}
+            ${{ env.DICTATION_CONFIG }}
+            --features static-media
+
+      # ── Checks on what was built ─────────────────────────────────────────────
+
+      # FFmpeg must be statically linked on Windows too: the exe may not import
+      # any libav*/libsw* DLL (a shared FFmpeg would be missing on clean machines
+      # and is outside our LGPL-2.1 static policy). dumpbin is on PATH via
+      # msvc-dev-cmd.
+      - name: Verify Windows exe links FFmpeg statically
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $exe = "src-tauri/target/${{ matrix.target }}/release/agentic-story.exe"
+          $deps = dumpbin /nologo /dependents $exe
+          if ($LASTEXITCODE -ne 0) { Write-Error "dumpbin failed on $exe"; exit 1 }
+          $ffmpeg = $deps | Select-String -Pattern '\b(avcodec|avformat|avutil|swscale|swresample)\S*\.dll' -AllMatches
+          if ($ffmpeg) { Write-Error "agentic-story.exe imports FFmpeg DLLs: $($ffmpeg.Line -join ', ')"; exit 1 }
+          Write-Host "OK: no FFmpeg DLL imports"
+
+      # x64 ships both llama.cpp GPU backends (CUDA preferred on NVIDIA, Vulkan
+      # elsewhere): the generated config must have mapped each one into the
+      # installer, or AMD/Intel (or NVIDIA) users silently fall back to CPU.
+      - name: Verify Windows x64 bundles the CUDA and Vulkan backends
+        if: matrix.windows_backend == 'cuda+vulkan'
+        shell: pwsh
+        run: |
+          $conf = Get-Content src-tauri/target/tauri.windows-runtime.conf.json -Raw
+          $missing = 'ggml-cuda.dll', 'ggml-vulkan.dll', 'cudart64_13.dll', 'cublas64_13.dll', 'cublasLt64_13.dll' |
+            Where-Object { $conf -notmatch [regex]::Escape($_) }
+          if ($missing) { Write-Error "Installer resources lack: $($missing -join ', ')"; exit 1 }
+          Write-Host "OK: CUDA + Vulkan backends bundled"
+
+      # Seal + DMG checksum, no library references outside the app or the OS
+      # (Homebrew), static FFmpeg, and the bundled llama-server starting on the
+      # app's own libraries. Same script as a local build.
+      - name: Verify the macOS bundle
+        if: runner.os == 'macOS'
+        shell: bash
+        run: scripts/verify-mac-bundle.sh ${{ matrix.target }}
+
+      # The deb must carry llama-server's libraries beside it, and the server
+      # must start from there (it prints its version without a GPU or model).
+      - name: Verify the Linux package starts llama-server
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          DEB=$(find src-tauri/target/${{ matrix.target }}/release/bundle/deb -name '*.deb' -print -quit)
+          test -n "$DEB"
+          mkdir -p deb-check && dpkg-deb -x "$DEB" deb-check
+          ls deb-check/usr/bin
+          deb-check/usr/bin/llama-server --version
+
+      # ── The downloads ────────────────────────────────────────────────────────
+
+      # The README's download buttons link to releases/latest/download/<name>,
+      # so every new version changes those links too
+      # (shippedContent.test.ts checks them). Runs last: only a build that
+      # passed the checks above gets here.
+      - name: Collect the downloads under their public names
+        shell: bash
+        env:
+          BUNDLE: src-tauri/target/${{ matrix.target }}/release/bundle
+        run: |
+          mkdir -p downloads
+          # 0.90.0 → AgenticStory-v0.90, 1.1.0 → AgenticStory-v1.01
+          IFS=. read -r MAJOR MINOR _ < <(node -p "require('./package.json').version")
+          NAME=$(printf 'AgenticStory-v%d.%02d' "$MAJOR" "$MINOR")
+          take() {  # take <bundle folder> <extension> <download name>
+            local files=("$BUNDLE/$1"/*."$2")
+            if [ "${#files[@]}" -ne 1 ] || [ ! -f "${files[0]}" ]; then
+              echo "Expected one .$2 in $BUNDLE/$1, found: ${files[*]}"; exit 1
+            fi
+            cp "${files[0]}" "downloads/$3"
+          }
+          case "${{ matrix.target }}" in
+            aarch64-apple-darwin)     take dmg dmg "$NAME-Mac.dmg" ;;
+            x86_64-pc-windows-msvc)   take nsis exe "$NAME-Windows.exe" ;;
+            aarch64-pc-windows-msvc)  take nsis exe "$NAME-Windows-Arm.exe" ;;
+            x86_64-unknown-linux-gnu) take deb deb "$NAME-Linux.deb"
+                                      take appimage AppImage "$NAME-Linux.AppImage" ;;
+            *) echo "No download name for ${{ matrix.target }}"; exit 1 ;;
+          esac
+          ls -l downloads
+
+      - name: Attach to the draft release (tag push)
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "$GITHUB_REF_NAME" downloads/* --clobber --repo "$GITHUB_REPOSITORY"
+
+      - name: Upload as workflow artifacts (manual run)
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: agentic-story-${{ matrix.target }}
+          path: downloads/*
+          if-no-files-found: error

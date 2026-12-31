@@ -1,0 +1,15 @@
+# Agentic Ink 2.0 — local authoring docs
+
+> Small per-topic files for writing Agentic Ink stories. Read
+> AGENT_INSTRUCTIONS.md first, then navigate via index.json (machine)
+> or index.md (grep-friendly). Never read a whole showcase story.
+
+- START_HERE.md: what this dialect is + the non-negotiable rules
+- DIRECTORS_GUIDE.md: how to direct characters; a first character and story
+- AGENT_INSTRUCTIONS.md: the write → check → fix workflow for agents
+- index.md: task recipes + concepts (read this first, it is small)
+- index-symbols.md: every tag/function/variable with search phrases (grep it)
+- index.json: the same index, structured, for machines
+- recipes/: one file per task, with tested code
+- reference/: one small file per tag/function/variable/concept
+- diagnostics/: one file per checker rule (the helpId targets)

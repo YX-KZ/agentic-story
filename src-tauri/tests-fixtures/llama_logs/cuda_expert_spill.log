@@ -1,0 +1,101 @@
+### 26B-A4B Q4_K_M — sim 8 GB card (7200 MiB free) — KV q8_0
+--model <REPO>\models\gemma-4-26B-A4B-it-UD-Q4_K_M.gguf --port 52291 --host 127.0.0.1 --ctx-size 57344 --batch-size 512 --ubatch-size 512 --parallel 7 --no-kv-unified --cache-ram 0 --cont-batching --fit on --cache-prompt --reasoning off -lv 4 -ctk q8_0 -ctv q8_0 --fit-target 24814
+
+0.00.077.103 I ggml_cuda_init: found 1 CUDA devices (Total VRAM: 32579 MiB):
+0.00.077.215 I   Device 0: NVIDIA GeForce RTX 5090, compute capability 12.0, VMM: yes, VRAM: 32579 MiB
+0.00.174.993 I common_params_fit_impl: getting device memory data for initial parameters:
+0.00.678.377 I common_params_fit_impl: projected to use 18157 MiB of device memory vs. 30990 MiB of free device memory
+0.00.678.382 I common_params_fit_impl: cannot meet free memory target of 24814 MiB, need to reduce device memory by 11981 MiB
+0.00.678.383 I common_params_fit_impl: context size set by user to 57344 -> no change
+0.00.678.388 I common_params_fit_impl: getting device memory data with all MoE tensors moved to system memory:
+0.01.273.641 I common_params_fit_impl: with only dense weights in device memory there is a total surplus of 1509 MiB
+0.01.273.648 I common_params_fit_impl: id=0, target=6176 MiB
+0.01.753.843 I common_params_fit_impl: memory for test allocation by device:
+0.01.753.848 I common_params_fit_impl: id=0, n_layer= 0, n_part= 0, overflow_type=4, mem=   437 MiB
+0.01.753.872 I common_params_fit_impl: filling dense-only layers back-to-front:
+0.02.258.108 I common_params_fit_impl: memory for test allocation by device:
+0.02.258.117 I common_params_fit_impl: id=0, n_layer=31, n_part=30, overflow_type=4, mem=  5120 MiB
+0.02.258.125 I common_params_fit_impl: set ngl_per_device[0].n_layer=31
+0.02.258.126 I common_params_fit_impl:   - CUDA0 (NVIDIA GeForce RTX 5090): 31 layers,   5120 MiB used,  25869 MiB free
+0.02.258.128 I common_params_fit_impl: converting dense-only layers to full layers and filling them front-to-back with overflow to next device/system memory:
+0.02.719.655 I common_params_fit_impl: memory for test allocation by device:
+0.02.719.662 I common_params_fit_impl: id=0, n_layer=31, n_part= 0, overflow_type=4, mem= 18157 MiB
+0.03.225.663 I common_params_fit_impl: memory for test allocation by device:
+0.03.225.669 I common_params_fit_impl: id=0, n_layer=31, n_part=28, overflow_type=4, mem=  6028 MiB
+0.03.225.677 I common_params_fit_impl: set ngl_per_device[0].(n_layer, n_part)=(31, 28), id_dense_start=0
+0.03.718.396 I common_params_fit_impl: memory for test allocation by device:
+0.03.718.402 I common_params_fit_impl: id=0, n_layer=31, n_part=27, overflow_type=4, mem=  6481 MiB
+0.03.718.405 I common_params_fit_impl: set ngl_per_device_high[0].(n_layer, n_part)=(31, 27), id_dense_start_high=0
+0.03.718.407 I common_params_fit_impl: trying to fit one extra layer with overflow_type=LAYER_FRACTION_UP
+0.04.232.156 I common_params_fit_impl: memory for test allocation by device:
+0.04.232.163 I common_params_fit_impl: id=0, n_layer=31, n_part=28, overflow_type=2, mem=  6014 MiB
+0.04.232.167 I common_params_fit_impl: set ngl_per_device[0].(n_layer, n_part, overflow_type)=(31, 28, UP), id_dense_start=0
+0.04.232.167 I common_params_fit_impl: trying to fit one extra layer with overflow_type=LAYER_FRACTION_GATE
+0.04.725.318 I common_params_fit_impl: memory for test allocation by device:
+0.04.725.325 I common_params_fit_impl: id=0, n_layer=31, n_part=28, overflow_type=3, mem=  6294 MiB
+0.04.725.355 I common_params_fit_impl:   - CUDA0 (NVIDIA GeForce RTX 5090): 31 layers (28 overflowing),   6014 MiB used,  24975 MiB free
+0.04.725.361 I common_fit_params: successfully fit params to free device memory
+0.04.725.366 I common_fit_params: fitting params to free memory took 4.55 seconds
+0.04.924.400 I llama_prepare_model_devices: using device CUDA0 (NVIDIA GeForce RTX 5090) (0000:01:00.0) - 30990 MiB free
+0.05.103.027 I load_tensors: loading model tensors, this can take a while... (load_mode = mmap)
+0.06.170.678 I load_tensors: offloaded 31/31 layers to GPU
+0.06.170.682 I load_tensors:   CPU_Mapped model buffer size =   748.00 MiB
+0.06.170.683 I load_tensors:   CPU_Mapped model buffer size =   467.19 MiB
+0.06.170.684 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.06.170.685 I load_tensors:   CPU_Mapped model buffer size =   272.25 MiB
+0.06.170.685 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.06.170.685 I load_tensors:   CPU_Mapped model buffer size =   272.25 MiB
+0.06.170.686 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.06.170.686 I load_tensors:   CPU_Mapped model buffer size =   272.25 MiB
+0.06.170.687 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.06.170.687 I load_tensors:   CPU_Mapped model buffer size =   272.25 MiB
+0.06.170.687 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.06.170.688 I load_tensors:   CPU_Mapped model buffer size =   272.25 MiB
+0.06.170.688 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.06.170.689 I load_tensors:   CPU_Mapped model buffer size =   272.25 MiB
+0.06.170.689 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.06.170.689 I load_tensors:   CPU_Mapped model buffer size =   272.25 MiB
+0.06.170.690 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.06.170.690 I load_tensors:   CPU_Mapped model buffer size =   272.25 MiB
+0.06.170.690 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.06.170.691 I load_tensors:   CPU_Mapped model buffer size =   272.25 MiB
+0.06.170.691 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.06.170.691 I load_tensors:   CPU_Mapped model buffer size =   272.25 MiB
+0.06.170.692 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.06.170.692 I load_tensors:   CPU_Mapped model buffer size =   272.25 MiB
+0.06.170.692 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.06.170.693 I load_tensors:   CPU_Mapped model buffer size =   272.25 MiB
+0.06.170.693 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.06.170.693 I load_tensors:   CPU_Mapped model buffer size =   272.25 MiB
+0.06.170.694 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.06.170.694 I load_tensors:   CPU_Mapped model buffer size =   272.25 MiB
+0.06.170.694 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.06.170.695 I load_tensors:   CPU_Mapped model buffer size =   272.25 MiB
+0.06.170.695 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.06.170.695 I load_tensors:   CPU_Mapped model buffer size =   272.25 MiB
+0.06.170.696 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.06.170.696 I load_tensors:   CPU_Mapped model buffer size =   272.25 MiB
+0.06.170.697 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.06.170.697 I load_tensors:   CPU_Mapped model buffer size =   272.25 MiB
+0.06.170.697 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.06.170.698 I load_tensors:   CPU_Mapped model buffer size =   272.25 MiB
+0.06.170.698 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.06.170.699 I load_tensors:   CPU_Mapped model buffer size =   272.25 MiB
+0.06.170.699 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.06.170.699 I load_tensors:   CPU_Mapped model buffer size =   272.25 MiB
+0.06.170.700 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.06.170.700 I load_tensors:   CPU_Mapped model buffer size =   272.25 MiB
+0.06.170.700 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.06.170.701 I load_tensors:   CPU_Mapped model buffer size =   272.25 MiB
+0.06.170.701 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.06.170.701 I load_tensors:   CPU_Mapped model buffer size =   272.25 MiB
+0.06.170.702 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.06.170.702 I load_tensors:   CPU_Mapped model buffer size =   272.25 MiB
+0.06.170.703 I load_tensors:   CPU_Mapped model buffer size =   257.13 MiB
+0.06.170.703 I load_tensors:   CPU_Mapped model buffer size =   272.25 MiB
+0.06.170.704 I load_tensors:        CUDA0 model buffer size =  3807.09 MiB
+0.07.262.425 I llama_context:  CUDA_Host  output buffer size =     7.00 MiB
+0.07.263.483 I llama_kv_cache:      CUDA0 KV buffer size =   595.00 MiB
+0.07.275.539 I llama_kv_cache:      CUDA0 KV buffer size =  1115.62 MiB
+0.07.303.558 I sched_reserve:      CUDA0 compute buffer size =   497.03 MiB
+0.07.303.562 I sched_reserve:  CUDA_Host compute buffer size =    33.18 MiB

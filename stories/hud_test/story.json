@@ -1,0 +1,10 @@
+{
+  "id": "hud_test",
+  "title": "HUD Action & Visit Count Test",
+  "description": "Tests HUD actions (persistent buttons), tunnels (reusable action knots), visit-count branching, and character-aware visits",
+  "author": "Test Suite",
+  "version": "1.0.0",
+  "ink_file": "hud_test.ink",
+  "compatible_characters": ["sarah_baker_base", "aria_vale_base"],
+  "tags": ["test", "debug", "hud", "tunnels"]
+}

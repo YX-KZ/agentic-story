@@ -1,0 +1,49 @@
+{
+  "name": "agentic-story",
+  "version": "0.90.0",
+  "description": "Local-first interactive storytelling with AI",
+  "type": "module",
+  "scripts": {
+    "prepare": "svelte-kit sync || echo ''",
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --config ./svelte.config.js",
+    "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --config ./svelte.config.js --watch",
+    "tauri": "node scripts/with-sdk.mjs tauri",
+    "build:ink": "bash scripts/build-ink.sh",
+    "gen:reference": "tsx scripts/generate-ink-reference.ts",
+    "docs:generate": "tsx scripts/generate-docs.ts && tsx scripts/generate-ink-reference.ts",
+    "docs:check": "vitest run src/lib/inkDocs.test.ts src/lib/inkCatalog.test.ts src/lib/inkReference.test.ts",
+    "docs:test": "vitest run src/lib/recipes",
+    "docs:build": "mdbook build authoring-kit",
+    "ink:check": "tsx scripts/agentic-ink.ts check",
+    "character:check": "node scripts/with-sdk.mjs cargo run --quiet --manifest-path src-tauri/Cargo.toml -- check",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "bench:grammar": "vitest run src/lib/bench/grammarBench.test.ts",
+    "test:stories": "vitest run src/lib/storyCompile.test.ts src/lib/storyLint.test.ts src/lib/prisonSystemsTest.test.ts src/lib/outfitWardrobeTest.test.ts src/lib/sarahStreetCorner.test.ts src/lib/debrief.test.ts src/lib/coachWorkoutSetLoop.test.ts src/lib/interrogationDemo.test.ts src/lib/showcase.test.ts src/lib/saveResume.test.ts src/lib/conformance src/lib/recipes && bash scripts/audit_ink.sh",
+    "test:rust": "node scripts/with-sdk.mjs cargo test --manifest-path src-tauri/Cargo.toml && node scripts/with-sdk.mjs cargo test --manifest-path src-tauri/tests-standalone/Cargo.toml"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@tauri-apps/api": "^2.12.4",
+    "@tauri-apps/plugin-opener": "^2.7.2"
+  },
+  "devDependencies": {
+    "@sveltejs/adapter-static": "^3.0.10",
+    "@sveltejs/kit": "^2.70.3",
+    "@sveltejs/vite-plugin-svelte": "^5.1.1",
+    "@tauri-apps/cli": "^2.12.4",
+    "@testing-library/svelte": "^5.4.2",
+    "@types/node": "^26.6.5",
+    "esbuild": "^0.28.2",
+    "jsdom": "^27.4.0",
+    "svelte": "^5.57.2",
+    "svelte-check": "^4.7.7",
+    "tsx": "^4.23.15",
+    "typescript": "~5.6.3",
+    "vite": "^6.4.5",
+    "vitest": "^4.1.12"
+  }
+}

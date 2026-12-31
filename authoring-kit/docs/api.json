@@ -1,0 +1,4819 @@
+{
+  "apiVersion": "2.0",
+  "entries": [
+    {
+      "id": "tag:speaker",
+      "kind": "tag",
+      "name": "# speaker:",
+      "status": "implemented",
+      "file": "reference/tags/speaker.md",
+      "summary": "Which character slot speaks the generated dialogue",
+      "lifecycle": "sticky",
+      "grammar": "prose",
+      "expandable": false,
+      "keywords": [
+        "who is talking",
+        "set the speaking character",
+        "character says the dialogue"
+      ],
+      "related": [
+        "tag:beat",
+        "tag:room",
+        "block:characters"
+      ]
+    },
+    {
+      "id": "tag:type",
+      "kind": "tag",
+      "name": "# type:",
+      "status": "implemented",
+      "file": "reference/tags/type.md",
+      "summary": "Dialogue mode for the scene (conversation rendering is frozen; alternatives ship as explicit opt-in)",
+      "lifecycle": "sticky",
+      "grammar": "conversation | monologue",
+      "expandable": false,
+      "keywords": [
+        "conversation or monologue",
+        "dialogue mode",
+        "character talks to themselves",
+        "long speech"
+      ],
+      "related": [
+        "tag:speaker",
+        "tag:max_statements",
+        "tag:mark"
+      ]
+    },
+    {
+      "id": "tag:max_exchanges",
+      "kind": "tag",
+      "name": "# max_exchanges:",
+      "status": "implemented",
+      "file": "reference/tags/max_exchanges.md",
+      "summary": "Exchanges before choices appear; 0 = speak once then stop",
+      "lifecycle": "sticky",
+      "grammar": "N | infinite",
+      "expandable": false,
+      "keywords": [
+        "how many replies before choices",
+        "limit conversation length",
+        "speak once then stop",
+        "character says one line"
+      ],
+      "related": [
+        "tag:show_choices",
+        "tag:after_exchanges",
+        "tag:exchanges_aware",
+        "concept:dialogue-scenes"
+      ]
+    },
+    {
+      "id": "tag:max_statements",
+      "kind": "tag",
+      "name": "# max_statements:",
+      "status": "implemented",
+      "file": "reference/tags/max_statements.md",
+      "summary": "Monologue: total statements for the beat (default 5; capped at 30). With # mark: lines and no tag, one statement per mark. Marks share the count: verbatim marks take exactly one, pinned marks ([statements: N]) take N, the rest is spread evenly with extras going to earlier marks",
+      "lifecycle": "sticky",
+      "grammar": "number",
+      "expandable": false,
+      "keywords": [
+        "monologue length",
+        "statements per beat",
+        "how many lines in a speech"
+      ],
+      "related": [
+        "tag:type",
+        "tag:mark",
+        "tag:words",
+        "diag:monologue-plan-overflow"
+      ]
+    },
+    {
+      "id": "tag:max_interrupts",
+      "kind": "tag",
+      "name": "# max_interrupts:",
+      "status": "implemented",
+      "file": "reference/tags/max_interrupts.md",
+      "summary": "Monologue: how many times the player may interject (default 0 — no Interject box at all). Each interjection runs the # on_interrupt: lane; spent budget hides the box again",
+      "lifecycle": "sticky",
+      "grammar": "number",
+      "expandable": false,
+      "keywords": [
+        "let the player interrupt",
+        "interject during a speech",
+        "interrupt budget",
+        "cut in"
+      ],
+      "related": [
+        "tag:on_interrupt",
+        "tag:type",
+        "diag:interrupt-handler-without-budget"
+      ]
+    },
+    {
+      "id": "tag:words",
+      "kind": "tag",
+      "name": "# words:",
+      "status": "implemented",
+      "file": "reference/tags/words.md",
+      "summary": "Monologue: soft target words per statement ('about N'); a # mark: [words: N] overrides it for that mark's statements. Absent → 2–4 sentences per statement",
+      "lifecycle": "sticky",
+      "grammar": "number",
+      "expandable": false,
+      "keywords": [
+        "statement length",
+        "words per statement",
+        "short punchy lines",
+        "keep the speech terse"
+      ],
+      "related": [
+        "tag:mark",
+        "tag:max_statements"
+      ]
+    },
+    {
+      "id": "tag:gap",
+      "kind": "tag",
+      "name": "# gap:",
+      "status": "implemented",
+      "file": "reference/tags/gap.md",
+      "summary": "Monologue: the wait between statements — a duration preset (very_short … marathon: the player's Settings → You → Timers range, a fresh draw per wait; the recommended form) or plain seconds when the story needs an exact time → the speech auto-plays with no tap (a gate: the next statement plays once the gap has elapsed AND it has been generated). A tap never hurries it (`locked` is accepted and adds nothing). After the last statement a monologue riding a `...` (the usual shape — always write it) waits for a tap, so the final line can be read; to cut a speech off on purpose (someone barges in), put a # timer: N -> knot on the monologue knot. Each wait runs as a standard story timer — the usual timer widget, styled by the # timer_* tags; # timer_visible: false hides it. Absent → tap-to-continue. A # mark: [hold: N] replaces the gap before that mark's first statement",
+      "lifecycle": "sticky",
+      "grammar": "preset  — or —  N  (optionally followed by locked)",
+      "expandable": false,
+      "keywords": [
+        "auto advance monologue",
+        "seconds between lines",
+        "dramatic pause",
+        "timed speech",
+        "no tap to continue"
+      ],
+      "related": [
+        "tag:mark",
+        "tag:type",
+        "diag:bad-gap-value",
+        "recipe:planned-monologue"
+      ]
+    },
+    {
+      "id": "tag:show_choices",
+      "kind": "tag",
+      "name": "# show_choices:",
+      "status": "implemented",
+      "file": "reference/tags/show_choices.md",
+      "summary": "When Ink choices become visible during a conversation",
+      "lifecycle": "sticky",
+      "grammar": "always | after_max | never",
+      "expandable": false,
+      "keywords": [
+        "when do choices appear",
+        "hide choices during conversation",
+        "choices after talking"
+      ],
+      "related": [
+        "tag:max_exchanges",
+        "tag:goal_choice"
+      ]
+    },
+    {
+      "id": "tag:input",
+      "kind": "tag",
+      "name": "# input:",
+      "status": "implemented",
+      "file": "reference/tags/input.md",
+      "summary": "Input availability: blocked, open, or wheel_only (wheel selection only; free text hidden; forces the wheel regardless of ui.input_method)",
+      "lifecycle": "sticky",
+      "grammar": "blocked | open | wheel_only",
+      "expandable": false,
+      "keywords": [
+        "disable typing",
+        "block player input",
+        "wheel only input",
+        "free text on or off"
+      ],
+      "related": [
+        "tag:input_var",
+        "fn:dialogue_text",
+        "tag:wheel"
+      ]
+    },
+    {
+      "id": "tag:room",
+      "kind": "tag",
+      "name": "# room:",
+      "status": "implemented",
+      "file": "reference/tags/room.md",
+      "summary": "Characters present in the scene; tokens may come from $var$s, empties dropped",
+      "lifecycle": "sticky",
+      "grammar": "comma-list",
+      "expandable": true,
+      "keywords": [
+        "who is present in the scene",
+        "characters in the room",
+        "who witnesses this scene"
+      ],
+      "related": [
+        "tag:speaker",
+        "tag:interjections",
+        "concept:memory-system"
+      ]
+    },
+    {
+      "id": "tag:addressing",
+      "kind": "tag",
+      "name": "# addressing:",
+      "status": "implemented",
+      "file": "reference/tags/addressing.md",
+      "summary": "Hide the recipient selector for scripted moments",
+      "lifecycle": "sticky",
+      "grammar": "locked",
+      "expandable": false,
+      "keywords": [
+        "hide the To selector",
+        "lock who the player talks to"
+      ],
+      "related": [
+        "tag:room"
+      ]
+    },
+    {
+      "id": "tag:interjections",
+      "kind": "tag",
+      "name": "# interjections:",
+      "status": "implemented",
+      "file": "reference/tags/interjections.md",
+      "summary": "Bystander interjections (enum, not a boolean; default on for 2+ character scenes)",
+      "lifecycle": "sticky",
+      "grammar": "on | off",
+      "expandable": false,
+      "keywords": [
+        "bystanders interrupt",
+        "other characters chime in",
+        "turn off interruptions"
+      ],
+      "related": [
+        "family:interjection_topics_",
+        "tag:room"
+      ]
+    },
+    {
+      "id": "tag:no_memory",
+      "kind": "tag",
+      "name": "# no_memory:",
+      "status": "implemented",
+      "file": "reference/tags/memory-scope.md",
+      "summary": "Skip memory storage AND retrieval (cutscenes/flashbacks) ≡ memory_scope: none + memory_store: off",
+      "lifecycle": "sticky",
+      "grammar": "boolean",
+      "expandable": false,
+      "keywords": [
+        "flashback without memory",
+        "cutscene characters should not remember",
+        "tutorial scene not stored",
+        "fake dialogue becomes real memory"
+      ],
+      "related": [
+        "tag:memory_scope",
+        "tag:memory_store",
+        "concept:memory-system",
+        "recipe:flashback-without-memory"
+      ]
+    },
+    {
+      "id": "tag:memory_scope",
+      "kind": "tag",
+      "name": "# memory_scope:",
+      "status": "implemented",
+      "file": "reference/tags/memory-scope.md",
+      "summary": "Scene override of recall scope (default: _memory_scope VAR, else open)",
+      "lifecycle": "sticky",
+      "grammar": "open | horizon | story | story_open | none",
+      "expandable": false,
+      "keywords": [
+        "what can characters recall",
+        "limit memory to this story",
+        "cross story memories"
+      ],
+      "related": [
+        "tag:no_memory",
+        "tag:memory_recall",
+        "concept:memory-system"
+      ]
+    },
+    {
+      "id": "tag:memory_store",
+      "kind": "tag",
+      "name": "# memory_store:",
+      "status": "implemented",
+      "file": "reference/tags/memory-scope.md",
+      "summary": "Scene is not stored to memory; recall still works",
+      "lifecycle": "sticky",
+      "grammar": "off",
+      "expandable": false,
+      "keywords": [
+        "scene not saved to memory",
+        "recall works but nothing stored"
+      ],
+      "related": [
+        "tag:no_memory",
+        "tag:memory_scope"
+      ]
+    },
+    {
+      "id": "tag:memory_horizon",
+      "kind": "tag",
+      "name": "# memory_horizon:",
+      "status": "implemented",
+      "file": "reference/tags/memory-scope.md",
+      "summary": "Write a playthrough-boundary signpost to all memory stores (fires once; place on a terminal knot)",
+      "lifecycle": "per-beat",
+      "grammar": "boolean",
+      "expandable": false,
+      "keywords": [
+        "new chapter boundary",
+        "playthrough boundary marker"
+      ],
+      "related": [
+        "tag:memory_scope",
+        "concept:memory-system"
+      ]
+    },
+    {
+      "id": "tag:memory_event",
+      "kind": "tag",
+      "name": "# memory_event:",
+      "status": "implemented",
+      "file": "reference/tags/memory_event.md",
+      "summary": "Authored salient memory in third person, dual-written to the story store and every character in # room: — place at victories/endings/climaxes; suppressed by # no_memory: / # memory_store: off",
+      "lifecycle": "per-beat",
+      "grammar": "prose",
+      "expandable": true,
+      "keywords": [
+        "make characters remember this moment",
+        "mark an important event",
+        "memorable victory",
+        "store a milestone characters bring up later"
+      ],
+      "related": [
+        "tag:memory_recall",
+        "tag:room",
+        "concept:memory-system",
+        "recipe:memorable-moment"
+      ]
+    },
+    {
+      "id": "tag:memory_recall",
+      "kind": "tag",
+      "name": "# memory_recall:",
+      "status": "implemented",
+      "file": "reference/tags/memory_recall.md",
+      "summary": "Pull a big memory into this beat: reserved values 'event' (the single latest authored # memory_event: note, pinned VERBATIM next to the scene direction), 'outcome' (latest ending/summary, compacted into character voice), 'random' (one random salient memory); anything else is a semantic query that only salient frames can anchor (scope limited by # memory_scope: — story = this story, open = any story)",
+      "lifecycle": "per-beat",
+      "grammar": "prose",
+      "expandable": true,
+      "keywords": [
+        "character brings up a past event",
+        "recall a memory in dialogue",
+        "remember last session",
+        "greet returning player with a memory"
+      ],
+      "related": [
+        "tag:memory_event",
+        "tag:memory_scope",
+        "concept:memory-system",
+        "recipe:memorable-moment"
+      ]
+    },
+    {
+      "id": "tag:no_image_context",
+      "kind": "tag",
+      "name": "# no_image_context:",
+      "status": "implemented",
+      "file": "reference/tags/no_image_context.md",
+      "summary": "Suppress the current image description from dialogue prompts",
+      "lifecycle": "sticky",
+      "grammar": "boolean",
+      "expandable": false,
+      "keywords": [
+        "character describes the image wrongly",
+        "stop talking about the picture"
+      ],
+      "related": [
+        "tag:media"
+      ]
+    },
+    {
+      "id": "tag:beat",
+      "kind": "tag",
+      "name": "# beat:",
+      "status": "implemented",
+      "file": "reference/tags/beat.md",
+      "summary": "Direction for one generated dialogue beat",
+      "lifecycle": "per-beat",
+      "grammar": "prose",
+      "expandable": true,
+      "keywords": [
+        "direct what the character says",
+        "scene direction for one line",
+        "generated dialogue prompt",
+        "make the character talk about"
+      ],
+      "related": [
+        "tag:speaker",
+        "tag:goal",
+        "family:beat_",
+        "concept:dialogue-scenes"
+      ]
+    },
+    {
+      "id": "tag:goal",
+      "kind": "tag",
+      "name": "# goal:",
+      "status": "implemented",
+      "file": "reference/tags/goal.md",
+      "summary": "Conversation goal; goal detection scores progress toward it",
+      "lifecycle": "per-beat",
+      "grammar": "prose",
+      "expandable": true,
+      "keywords": [
+        "conversation goal",
+        "detect when the player persuades",
+        "end conversation when achieved"
+      ],
+      "related": [
+        "tag:goal_choice",
+        "tag:on_reply",
+        "tag:beat",
+        "concept:dialogue-scenes"
+      ]
+    },
+    {
+      "id": "tag:goal_choice",
+      "kind": "tag",
+      "name": "# goal_choice:",
+      "status": "implemented",
+      "file": "reference/tags/goal_choice.md",
+      "summary": "Choice text revealed when the goal is reached",
+      "lifecycle": "per-beat",
+      "grammar": "[Choice Text]",
+      "expandable": false,
+      "keywords": [
+        "reveal a choice when goal reached",
+        "unlock choice by talking"
+      ],
+      "related": [
+        "tag:goal",
+        "tag:show_choices"
+      ]
+    },
+    {
+      "id": "tag:after_exchanges",
+      "kind": "tag",
+      "name": "# after_exchanges:",
+      "status": "implemented",
+      "file": "reference/tags/after_exchanges.md",
+      "summary": "Auto-divert after N exchanges",
+      "lifecycle": "per-beat",
+      "grammar": "N -> knot_name",
+      "expandable": false,
+      "keywords": [
+        "auto advance after talking",
+        "move on after N replies"
+      ],
+      "related": [
+        "tag:max_exchanges",
+        "tag:exchanges_aware"
+      ]
+    },
+    {
+      "id": "tag:exchanges_aware",
+      "kind": "tag",
+      "name": "# exchanges_aware:",
+      "status": "implemented",
+      "file": "reference/tags/exchanges_aware.md",
+      "summary": "Tell the character, privately, how many tries the player has left in this conversation (from # max_exchanges: and # after_exchanges:), so the beat can make the count matter (\"clock's ticking — one more shot\"). The character only voices it when the beat says to. Ignored for infinite conversations",
+      "lifecycle": "per-beat",
+      "grammar": "boolean",
+      "expandable": false,
+      "keywords": [
+        "how many tries left",
+        "last chance",
+        "count the player's replies",
+        "character knows the clock is ticking",
+        "one more shot"
+      ],
+      "related": [
+        "tag:max_exchanges",
+        "tag:after_exchanges",
+        "concept:dialogue-scenes"
+      ]
+    },
+    {
+      "id": "tag:on_reply",
+      "kind": "tag",
+      "name": "# on_reply:",
+      "status": "implemented",
+      "file": "reference/tags/on_reply.md",
+      "summary": "Conversation: classify every line the player sends against this beat's # option: lines BEFORE the character answers. Each # option: is a goal the story is listening for. A winning option with `-> stitch` plays that stitch as the answer (its stats, media and beat); when the stitch diverts back to the conversation's own stitch the conversation RESUMES — no new opening line, the reply count carries on — so the player feels one continuous talk. A target in another knot leaves the conversation. A line that meets no goal (or an option with no divert) gets the character's ordinary reply",
+      "lifecycle": "per-beat",
+      "grammar": "decide",
+      "expandable": false,
+      "keywords": [
+        "open conversation with goals",
+        "listen for what the player says",
+        "multiple goals in one conversation",
+        "react when the player compliments or insults",
+        "intent triggers a scene",
+        "director controls a free conversation",
+        "answer questions about items",
+        "lore on demand",
+        "reveal information when the player asks",
+        "keep facts out of the prompt until needed"
+      ],
+      "related": [
+        "tag:option",
+        "tag:max_exchanges",
+        "tag:after_exchanges",
+        "tag:goal",
+        "tag:decide",
+        "diag:reply-decide-without-options",
+        "diag:reply-goal-unknown-target",
+        "diag:reply-decide-without-conversation",
+        "recipe:conversation-goals",
+        "concept:dialogue-scenes"
+      ]
+    },
+    {
+      "id": "tag:input_var",
+      "kind": "tag",
+      "name": "# input_var:",
+      "status": "implemented",
+      "file": "reference/tags/input_var.md",
+      "summary": "Ink VAR that also receives the player's next typed input in this scene (raw text; one capture per tag) — branch on it or feed it to $var$-expandable tags",
+      "lifecycle": "per-beat",
+      "grammar": "prose",
+      "expandable": false,
+      "keywords": [
+        "capture typed input",
+        "ask the player a question and store the answer",
+        "save what the player types",
+        "ask for a name",
+        "text input into variable"
+      ],
+      "related": [
+        "var:_player_name",
+        "tag:decide",
+        "concept:persistence",
+        "recipe:capture-player-name"
+      ]
+    },
+    {
+      "id": "tag:mark",
+      "kind": "tag",
+      "name": "# mark:",
+      "status": "implemented",
+      "file": "reference/tags/mark.md",
+      "summary": "One mark the monologue must hit, in document order (theater: hit your marks). Repeatable — the lines accumulate for the beat and the speech covers them in sequence. A value wrapped in double quotes is printed verbatim as exactly one statement; the LLM writes into and out of it. Only a TRAILING [key: value, …] with the keys words / statements (pin this mark's share) / hold (seconds before this mark's first statement) is an override — any other bracket text, e.g. [[emphasis]], stays part of the mark",
+      "lifecycle": "per-beat",
+      "grammar": "direction [words: N, statements: N, hold: N]  — or —  \"verbatim line\" [hold: N]",
+      "expandable": true,
+      "keywords": [
+        "monologue outline",
+        "speech structure",
+        "talking points",
+        "say this exactly",
+        "verbatim line",
+        "scripted line in a speech",
+        "build up to a line"
+      ],
+      "related": [
+        "tag:type",
+        "tag:max_statements",
+        "tag:words",
+        "tag:gap",
+        "tag:on_interrupt",
+        "diag:mark-without-monologue",
+        "diag:mark-bracket-syntax",
+        "recipe:planned-monologue"
+      ]
+    },
+    {
+      "id": "tag:on_goal",
+      "kind": "tag",
+      "name": "# on_goal:",
+      "status": "implemented",
+      "file": "reference/tags/on_goal.md",
+      "summary": "Monologue: divert taken when a player interjection is judged to meet the beat's # goal: (the judge runs before the # on_interrupt: lane). Without # goal: it never fires",
+      "lifecycle": "per-beat",
+      "grammar": "divert",
+      "expandable": false,
+      "keywords": [
+        "password ends the speech",
+        "goal during a monologue",
+        "stop the monologue when the player says the thing"
+      ],
+      "related": [
+        "tag:goal",
+        "tag:on_interrupt",
+        "tag:max_interrupts",
+        "diag:on-goal-without-goal"
+      ]
+    },
+    {
+      "id": "tag:on_interrupt",
+      "kind": "tag",
+      "name": "# on_interrupt:",
+      "status": "implemented",
+      "file": "reference/tags/on_interrupt.md",
+      "summary": "Monologue: what a player interjection does (needs # max_interrupts: > 0). `decide` classifies the interjection against this beat's # option: lines and takes the winning option's divert; no verdict → the character acknowledges and the speech resumes (never a soft lock). `-> knot` leaves the monologue unconditionally. A double-quoted value is printed as the reply with no LLM call. Any other text directs the generated acknowledgment. Absent → a brief in-character acknowledgment, then the speech resumes",
+      "lifecycle": "per-beat",
+      "grammar": "decide  — or —  -> knot  — or —  \"verbatim reply\"  — or —  direction for the reply",
+      "expandable": true,
+      "keywords": [
+        "what happens when the player interrupts",
+        "branch on an interjection",
+        "interrogation",
+        "respond to an interruption and continue",
+        "classify an outburst"
+      ],
+      "related": [
+        "tag:max_interrupts",
+        "tag:option",
+        "tag:input_var",
+        "tag:on_goal",
+        "tag:decide",
+        "diag:interrupt-decide-without-options",
+        "diag:monologue-divert-unknown-knot",
+        "recipe:planned-monologue"
+      ]
+    },
+    {
+      "id": "tag:stat",
+      "kind": "tag",
+      "name": "# stat:",
+      "status": "implemented",
+      "file": "reference/tags/stat.md",
+      "summary": "Apply a stat delta via the Bridge API. Order: character SLOT first, then the stat name, then the delta. Delta grammar ('+'|'-'|'=')(N | NdM | ran(a,b)). stat_name may be a built-in (standing/willing, both −100…100) or any custom name you invent (e.g. drunkenness), stored on the character and floored at 0. Same name as the stat() reader function (tag writes, function reads).",
+      "lifecycle": "per-beat",
+      "grammar": "slot, stat_name, <delta>",
+      "expandable": false,
+      "keywords": [
+        "change a character stat",
+        "raise standing",
+        "relationship points",
+        "custom stat like drunkenness",
+        "add points to a character"
+      ],
+      "related": [
+        "tag:llm_scoring",
+        "concept:relationship-stats",
+        "concept:persistence",
+        "recipe:custom-stats"
+      ]
+    },
+    {
+      "id": "tag:llm_scoring",
+      "kind": "tag",
+      "name": "# llm_scoring:",
+      "status": "implemented",
+      "file": "reference/tags/scoring.md",
+      "summary": "Score the conversation once at its end",
+      "lifecycle": "per-beat",
+      "grammar": "boolean",
+      "expandable": false,
+      "keywords": [
+        "score the conversation",
+        "judge how the player did",
+        "grade persuasion",
+        "points for roleplay"
+      ],
+      "related": [
+        "tag:score_hints",
+        "tag:score_var",
+        "tag:standing_target",
+        "recipe:llm-scored-persuasion"
+      ]
+    },
+    {
+      "id": "tag:score_hints",
+      "kind": "tag",
+      "name": "# score_hints:",
+      "status": "implemented",
+      "file": "reference/tags/scoring.md",
+      "summary": "Guidance for the scoring judge",
+      "lifecycle": "per-beat",
+      "grammar": "prose",
+      "expandable": false,
+      "keywords": [
+        "guide the scoring judge",
+        "what counts as success"
+      ],
+      "related": [
+        "tag:llm_scoring"
+      ]
+    },
+    {
+      "id": "tag:score_var",
+      "kind": "tag",
+      "name": "# score_var:",
+      "status": "implemented",
+      "file": "reference/tags/scoring.md",
+      "summary": "Ink variable receiving the points score",
+      "lifecycle": "per-beat",
+      "grammar": "prose",
+      "expandable": false,
+      "keywords": [
+        "store the score in a variable",
+        "points into ink variable"
+      ],
+      "related": [
+        "tag:llm_scoring",
+        "tag:score_range"
+      ]
+    },
+    {
+      "id": "tag:score_range",
+      "kind": "tag",
+      "name": "# score_range:",
+      "status": "implemented",
+      "file": "reference/tags/scoring.md",
+      "summary": "Score bounds, e.g. 0-10",
+      "lifecycle": "per-beat",
+      "grammar": "min-max",
+      "expandable": false,
+      "keywords": [
+        "score bounds",
+        "score from 0 to 10"
+      ],
+      "related": [
+        "tag:score_var"
+      ]
+    },
+    {
+      "id": "tag:standing_target",
+      "kind": "tag",
+      "name": "# standing_target:",
+      "status": "implemented",
+      "file": "reference/tags/scoring.md",
+      "summary": "Character slot receiving a judged standing delta at conversation end — separate from the points score, clamped to -5..+5, applied through the same pipeline as # stat:",
+      "lifecycle": "per-beat",
+      "grammar": "prose",
+      "expandable": false,
+      "keywords": [
+        "conversation changes relationship",
+        "judged standing change",
+        "let how the player talks affect standing"
+      ],
+      "related": [
+        "tag:llm_scoring",
+        "tag:stat",
+        "concept:relationship-stats"
+      ]
+    },
+    {
+      "id": "tag:trait_observer",
+      "kind": "tag",
+      "name": "# trait_observer:",
+      "status": "implemented",
+      "file": "reference/tags/scoring.md",
+      "summary": "Character slot that observes traits during scoring",
+      "lifecycle": "per-beat",
+      "grammar": "prose",
+      "expandable": false,
+      "keywords": [
+        "character observes player traits",
+        "personality observation"
+      ],
+      "related": [
+        "tag:llm_scoring",
+        "tag:stat"
+      ]
+    },
+    {
+      "id": "tag:score_hidden",
+      "kind": "tag",
+      "name": "# score_hidden:",
+      "status": "implemented",
+      "file": "reference/tags/scoring.md",
+      "summary": "Hide the score change from the player",
+      "lifecycle": "per-beat",
+      "grammar": "boolean",
+      "expandable": false,
+      "keywords": [
+        "hide the score change",
+        "secret scoring"
+      ],
+      "related": [
+        "tag:llm_scoring"
+      ]
+    },
+    {
+      "id": "tag:score_label",
+      "kind": "tag",
+      "name": "# score_label:",
+      "status": "implemented",
+      "file": "reference/tags/scoring.md",
+      "summary": "Player-visible label for the score change",
+      "lifecycle": "per-beat",
+      "grammar": "prose",
+      "expandable": true,
+      "keywords": [
+        "name the score toast",
+        "label the points popup"
+      ],
+      "related": [
+        "tag:llm_scoring"
+      ]
+    },
+    {
+      "id": "tag:decide",
+      "kind": "tag",
+      "name": "# decide:",
+      "status": "implemented",
+      "file": "reference/tags/decide.md",
+      "summary": "LLM classifier: pick the best-matching # option: for this (usually $var$-expanded) input, then jump to that option's `-> knot` divert. Pair with one or more # option: lines. Add # decide_var: to also record the chosen label. Author on a tags-only logic knot that ends in a fallback divert — that divert is the no-verdict lane: empty input, an unparseable response, a timeout, or an LLM error all decline to jump (never a guessed option)",
+      "lifecycle": "per-beat",
+      "grammar": "prose",
+      "expandable": true,
+      "keywords": [
+        "branch on what the player typed",
+        "classify free text",
+        "route typed input to knots",
+        "understand player intent"
+      ],
+      "related": [
+        "tag:input_var",
+        "diag:decide-without-options",
+        "recipe:route-typed-input"
+      ]
+    },
+    {
+      "id": "tag:decide_var",
+      "kind": "tag",
+      "name": "# decide_var:",
+      "status": "implemented",
+      "file": "reference/tags/decide.md",
+      "summary": "Optional Ink VAR that records the label # decide: chose (for counting/display/reuse). Omit for the pure divert-routing case",
+      "lifecycle": "per-beat",
+      "grammar": "prose",
+      "expandable": false,
+      "keywords": [
+        "store which option won",
+        "decision result variable"
+      ],
+      "related": [
+        "tag:decide",
+        "diag:decide-var-same-knot"
+      ]
+    },
+    {
+      "id": "tag:option",
+      "kind": "tag",
+      "name": "# option:",
+      "status": "implemented",
+      "file": "reference/tags/decide.md",
+      "summary": "A labeled choice for # decide: (or for a conversation's # on_reply: decide / a monologue's # on_interrupt: decide). First comma-field is the label; the rest is the description that guides the LLM; an optional trailing `-> knot` is where the classifier jumps if this option wins. Repeatable — multiple # option: lines accumulate for one classification",
+      "lifecycle": "per-beat",
+      "grammar": "label, description  — or —  label, description -> knot",
+      "expandable": false,
+      "keywords": [
+        "decide option branch",
+        "classification case",
+        "conversation goal"
+      ],
+      "related": [
+        "tag:decide",
+        "tag:on_reply"
+      ]
+    },
+    {
+      "id": "tag:media",
+      "kind": "tag",
+      "name": "# media:",
+      "status": "implemented",
+      "file": "reference/tags/media.md",
+      "summary": "Semantic media search / file selector. Dual door with the media() function. File form needs a supported extension (images png/jpg/jpeg/webp/gif/bmp/avif, video mp4/webm/mov); a named file that is missing, can't be decoded on this OS, or has an unsupported extension (svg/tiff/heic/jxl/mkv/…) shows a \"Can't find\" / \"Can't decode\" notice where the media would be; anything else is a semantic description. A bare file name is looked up in the speaker's scope first — worn outfit layer + story media, then the whole character + story media, then every loaded folder (shown with a \"found outside scope\" warning); duplicates in one tier prefer the exact-case spelling, then the more specific folder. A path with / is exact and literal: relative to the story folder (media/ is never implied — evidence/letter.png names the story's evidence/ folder, media/evidence/letter.png its media/evidence/ folder), then to the speaker's (or # media_from: slot's) character folder — never an ends-with match. Story media is every image/video anywhere in the story folder except its characters/ cast and the root thumbnail",
+      "lifecycle": "sticky",
+      "grammar": "prose",
+      "expandable": true,
+      "keywords": [
+        "show an image",
+        "change the picture",
+        "display a photo matching the scene",
+        "semantic image search",
+        "play a video"
+      ],
+      "related": [
+        "tag:shot",
+        "fn:media",
+        "fn:media_video",
+        "tag:media_transition",
+        "concept:media-selection",
+        "recipe:right-image-for-the-moment"
+      ]
+    },
+    {
+      "id": "tag:shot",
+      "kind": "tag",
+      "name": "# shot:",
+      "status": "implemented",
+      "file": "reference/tags/shot.md",
+      "summary": "Pick the closest image from the speaker's worn outfit folder (their character folder when no outfit is worn) by comparing image captions with the local text-embedding model; an image without a caption is matched by its file name. The chat model picks only when the embedding model is unavailable. With a value: match that visual hint now. Bare / empty: match the moment automatically — a speaking beat defers and matches the character's just-generated line (tone/intensity), a non-speaking beat matches the beat text. There is no minimum score: the closest image is shown even when none fits well. The current image stays only when there is nothing to pick from or the pick fails. Runs after # media: on the same step, so the shot's image replaces that one",
+      "lifecycle": "per-beat",
+      "grammar": "prose",
+      "expandable": true,
+      "keywords": [
+        "pick image matching the dialogue",
+        "expression matches the mood",
+        "auto select character image"
+      ],
+      "related": [
+        "tag:media",
+        "tag:outfit",
+        "tag:media_per_line"
+      ]
+    },
+    {
+      "id": "tag:media_per_line",
+      "kind": "tag",
+      "name": "# media_per_line:",
+      "status": "implemented",
+      "file": "reference/tags/media_per_line.md",
+      "summary": "Every line a character speaks in this knot — the beat's opening line, each reply, interjections — re-picks the image to match the speaker's reaction: the reply's expression and private thought (the spoken line when those are missing) matched against image captions, the same matcher as a bare # shot: (no LLM call unless the embedding model is unavailable). The pool is the knot's # media: search playlist when there is one (30 hits unless # media_count: says otherwise, kept in CLIP order with no ranker call), else the speaker's worn outfit layer, else their character folder. There is no minimum score: the closest image is shown even when none fits well, and the current image stays only when there is nothing to pick from or the pick fails. A line superseded mid-reply never swaps late. The player's lines and monologue statements don't re-pick",
+      "lifecycle": "sticky",
+      "grammar": "boolean",
+      "expandable": false,
+      "keywords": [
+        "image changes every line",
+        "reaction picks the picture",
+        "expression drives the image",
+        "portrait follows the mood",
+        "talking head"
+      ],
+      "related": [
+        "tag:shot",
+        "tag:media",
+        "tag:media_count",
+        "recipe:right-image-for-the-moment"
+      ]
+    },
+    {
+      "id": "tag:media_next",
+      "kind": "tag",
+      "name": "# media_next:",
+      "status": "implemented",
+      "file": "reference/tags/media-cycle.md",
+      "summary": "Advance the media playlist (per-beat despite the media_ prefix — NOT consumed by the media() handler). Dual door with media_next(). With no active playlist, builds one from the speaker's active outfit layer folder, broadening to character + story media when that folder is empty",
+      "lifecycle": "per-beat",
+      "grammar": "(valueless)",
+      "expandable": false,
+      "keywords": [
+        "next image in folder",
+        "cycle images forward"
+      ],
+      "related": [
+        "fn:media_next",
+        "tag:media",
+        "concept:media-selection"
+      ]
+    },
+    {
+      "id": "tag:media_prev",
+      "kind": "tag",
+      "name": "# media_prev:",
+      "status": "implemented",
+      "file": "reference/tags/media-cycle.md",
+      "summary": "Rewind the media playlist (per-beat despite the media_ prefix). Dual door with media_prev()",
+      "lifecycle": "per-beat",
+      "grammar": "(valueless)",
+      "expandable": false,
+      "keywords": [
+        "previous image",
+        "cycle images backward"
+      ],
+      "related": [
+        "fn:media_prev"
+      ]
+    },
+    {
+      "id": "tag:media_random",
+      "kind": "tag",
+      "name": "# media_random:",
+      "status": "implemented",
+      "file": "reference/tags/media-cycle.md",
+      "summary": "Show a RANDOM item from the media playlist, avoiding an immediate repeat when the pool holds 2+ items (per-beat despite the media_ prefix — NOT consumed by the media() handler). Dual door with media_random(). Draws from whatever pool is active — a # media: search's valid hits, or, when none exists (or right after an # outfit_transition), the speaker's outfit-layer folder rebuilt on demand, broadening to character + story media when that folder is empty",
+      "lifecycle": "per-beat",
+      "grammar": "(valueless)",
+      "expandable": false,
+      "keywords": [
+        "random image from folder",
+        "shuffle pictures"
+      ],
+      "related": [
+        "fn:media_random",
+        "concept:media-selection"
+      ]
+    },
+    {
+      "id": "tag:media_transition",
+      "kind": "tag",
+      "name": "# media_transition:",
+      "status": "implemented",
+      "file": "reference/tags/media-options.md",
+      "summary": "Transition into the new media",
+      "lifecycle": "per-beat",
+      "grammar": "fade | slide_left | slide_right | slide_up | slide_down",
+      "expandable": false,
+      "keywords": [
+        "fade between images",
+        "crossfade transition"
+      ],
+      "related": [
+        "tag:media"
+      ]
+    },
+    {
+      "id": "tag:media_effect",
+      "kind": "tag",
+      "name": "# media_effect:",
+      "status": "implemented",
+      "file": "reference/tags/media-options.md",
+      "summary": "Visual effect on the media, as a list of presets separated by spaces or commas, each with an optional strength in parentheses: sepia, blur, grayscale, brightness, contrast, invert, saturate. A bare name uses its built-in strength (sepia(0.8), blur(3px), grayscale(1), brightness(1.3), contrast(1.5), invert(1), saturate(2)); blur takes a pixel length (unitless = px), the others a number or percentage. Effects stack in the written order — `grayscale blur(1px)` is the black-and-white, slightly soft flashback look. Unknown names and unreadable strengths are dropped with a Transparency warning",
+      "lifecycle": "per-beat",
+      "grammar": "prose",
+      "expandable": false,
+      "keywords": [
+        "image effect",
+        "visual filter on media",
+        "black and white",
+        "blur the picture",
+        "flashback look",
+        "combine effects"
+      ],
+      "related": [
+        "tag:media"
+      ]
+    },
+    {
+      "id": "tag:media_loop",
+      "kind": "tag",
+      "name": "# media_loop:",
+      "status": "implemented",
+      "file": "reference/tags/media-options.md",
+      "summary": "Loop video playback (boolean or count)",
+      "lifecycle": "per-beat",
+      "grammar": "true | false | N",
+      "expandable": false,
+      "keywords": [
+        "loop the video",
+        "repeat video segment"
+      ],
+      "related": [
+        "tag:media",
+        "tag:media_start",
+        "fn:media_video"
+      ]
+    },
+    {
+      "id": "tag:media_start",
+      "kind": "tag",
+      "name": "# media_start:",
+      "status": "implemented",
+      "file": "reference/tags/media-options.md",
+      "summary": "Video start time",
+      "lifecycle": "per-beat",
+      "grammar": "m:ss",
+      "expandable": false,
+      "keywords": [
+        "video start time",
+        "play video from timestamp"
+      ],
+      "related": [
+        "tag:media_end",
+        "tag:media_loop"
+      ]
+    },
+    {
+      "id": "tag:media_end",
+      "kind": "tag",
+      "name": "# media_end:",
+      "status": "implemented",
+      "file": "reference/tags/media-options.md",
+      "summary": "Video end time",
+      "lifecycle": "per-beat",
+      "grammar": "m:ss",
+      "expandable": false,
+      "keywords": [
+        "video end time",
+        "stop video at timestamp"
+      ],
+      "related": [
+        "tag:media_start"
+      ]
+    },
+    {
+      "id": "tag:media_persistent",
+      "kind": "tag",
+      "name": "# media_persistent:",
+      "status": "implemented",
+      "file": "reference/tags/media-options.md",
+      "summary": "Persistence mode toggle: true = media survives knot changes, false = restore the default clear-on-knot-change. While on, a description search that finds nothing keeps the current picture instead of showing the placeholder. Works standalone or alongside a media fire; clear_media() blanks the screen without changing the mode",
+      "lifecycle": "per-beat",
+      "grammar": "boolean",
+      "expandable": false,
+      "keywords": [
+        "keep image across scenes",
+        "image stays on knot change"
+      ],
+      "related": [
+        "tag:media",
+        "fn:clear_media"
+      ]
+    },
+    {
+      "id": "tag:media_threshold",
+      "kind": "tag",
+      "name": "# media_threshold:",
+      "status": "implemented",
+      "file": "reference/tags/media-options.md",
+      "summary": "Minimum raw CLIP cosine similarity to accept a match (no default; realistic values ~0.15–0.35). A pick below it counts as no match: the search broadens once to the wider scope (outfit layer → whole character) before showing the placeholder",
+      "lifecycle": "per-beat",
+      "grammar": "number",
+      "expandable": false,
+      "keywords": [
+        "image match confidence",
+        "minimum similarity for image"
+      ],
+      "related": [
+        "tag:media"
+      ]
+    },
+    {
+      "id": "tag:media_not",
+      "kind": "tag",
+      "name": "# media_not:",
+      "status": "implemented",
+      "file": "reference/tags/media-options.md",
+      "summary": "Exclusion terms for the media search",
+      "lifecycle": "per-beat",
+      "grammar": "comma-list",
+      "expandable": true,
+      "keywords": [
+        "exclude images",
+        "avoid matching certain pictures"
+      ],
+      "related": [
+        "tag:media"
+      ]
+    },
+    {
+      "id": "tag:media_from",
+      "kind": "tag",
+      "name": "# media_from:",
+      "status": "implemented",
+      "file": "reference/tags/media-options.md",
+      "summary": "Restrict the search: 'story' (the whole story folder minus its characters/ cast), a story-relative subfolder taken literally from the story root (media/nature, not nature, for files in media/nature/), or a slot name (that character's images). Also scopes a named file: a bare name is looked up in that scope first, and a slot name points a path's character step at that slot's character",
+      "lifecycle": "per-beat",
+      "grammar": "prose",
+      "expandable": true,
+      "keywords": [
+        "search a specific folder",
+        "image from character folder",
+        "story subfolder media"
+      ],
+      "related": [
+        "tag:media",
+        "diag:bad-path"
+      ]
+    },
+    {
+      "id": "tag:media_type",
+      "kind": "tag",
+      "name": "# media_type:",
+      "status": "implemented",
+      "file": "reference/tags/media-options.md",
+      "summary": "Restrict media kind for both the search result and the media_next/media_prev/media_random pool: photo = images only; video = videos only, ranked by their .txt sidecar and filename (videos are not in the image index); any (default) = a search finds photos, cycling uses both. No match of the requested kind shows the placeholder with a Transparency warning, never the other kind. An explicit filename is never filtered",
+      "lifecycle": "per-beat",
+      "grammar": "photo | video | any",
+      "expandable": false,
+      "keywords": [
+        "images only or videos only",
+        "restrict media kind"
+      ],
+      "related": [
+        "tag:media",
+        "fn:media_video"
+      ]
+    },
+    {
+      "id": "tag:media_fit",
+      "kind": "tag",
+      "name": "# media_fit:",
+      "status": "implemented",
+      "file": "reference/tags/media-options.md",
+      "summary": "Fullscreen fit mode: contain (letterboxed, default) or cover (fill, may crop)",
+      "lifecycle": "per-beat",
+      "grammar": "contain | cover",
+      "expandable": false,
+      "keywords": [
+        "image scaling",
+        "cover or contain fit"
+      ],
+      "related": [
+        "tag:media"
+      ]
+    },
+    {
+      "id": "tag:media_generate",
+      "kind": "tag",
+      "name": "# media_generate:",
+      "status": "reserved",
+      "file": "reference/reserved.md",
+      "summary": "Reserved: whether this search may generate its picture — never (search only), fallback (search first, generate when nothing matches) or always (generate from the description). Without the tag the player's setting decides; generation always needs the player's opt-in. Tag only — no function form",
+      "lifecycle": "per-beat",
+      "grammar": "never | fallback | always",
+      "expandable": false
+    },
+    {
+      "id": "tag:timer",
+      "kind": "tag",
+      "name": "# timer:",
+      "status": "implemented",
+      "file": "reference/tags/timer.md",
+      "summary": "Start a named timer, or a passive gate that diverts when it expires (`# timer: short -> knot`; prefer a length preset — the player's Settings → You → Timers range — over plain seconds). Knot-scoped by default: leaving the creating knot silently retires it (see timer_scope)",
+      "lifecycle": "per-beat",
+      "grammar": "name | N -> knot_name",
+      "expandable": true,
+      "keywords": [
+        "countdown timer",
+        "time limit on a choice",
+        "auto advance after seconds",
+        "timed challenge"
+      ],
+      "related": [
+        "tag:timer_fail",
+        "tag:timer_idle",
+        "fn:timer_cancel",
+        "recipe:timed-challenge"
+      ]
+    },
+    {
+      "id": "tag:timer_idle",
+      "kind": "tag",
+      "name": "# timer_idle:",
+      "status": "implemented",
+      "file": "reference/tags/timer_idle.md",
+      "summary": "Silence clock: diverts after a quiet spell (a length preset — the player's range — or N seconds). Resets to full when the player types in the input or while the character is generating/revealing a reply; pauses (holds its value) in hidden-UI mode; ignores wheel aiming, mouse moves, and taps. Stitch-scoped by default (timer_scope overrides); honors all timer_* appearance tags and state controls",
+      "lifecycle": "per-beat",
+      "grammar": "N -> knot_name",
+      "expandable": true,
+      "keywords": [
+        "player idle too long",
+        "silence timer",
+        "prompt after no input"
+      ],
+      "related": [
+        "tag:timer",
+        "diag:bad-timer-idle-value"
+      ]
+    },
+    {
+      "id": "tag:timer_scope",
+      "kind": "tag",
+      "name": "# timer_scope:",
+      "status": "implemented",
+      "file": "reference/tags/timer-options.md",
+      "summary": "Lifetime of timers created after this tag: auto-cancel silently on leaving the creating stitch/knot (default knot), or persist for the whole story. Passive gates are always knot-scoped; idle timers default to stitch scope",
+      "lifecycle": "sticky",
+      "grammar": "stitch | knot | story",
+      "expandable": false,
+      "keywords": [
+        "timer survives knot change",
+        "stop timer on scene exit"
+      ],
+      "related": [
+        "tag:timer"
+      ]
+    },
+    {
+      "id": "tag:timer_duration",
+      "kind": "tag",
+      "name": "# timer_duration:",
+      "status": "implemented",
+      "file": "reference/tags/timer-options.md",
+      "summary": "Timer length: a named preset (very_short, short, medium, long, very_long, marathon — each a player-set range in Settings → You → Timers, a fresh draw per start; the recommended form) or plain seconds for an exact, story-stated time",
+      "lifecycle": "per-beat",
+      "grammar": "seconds",
+      "expandable": true,
+      "keywords": [
+        "timer length",
+        "how long the countdown runs"
+      ],
+      "related": [
+        "tag:timer"
+      ]
+    },
+    {
+      "id": "tag:timer_fail",
+      "kind": "tag",
+      "name": "# timer_fail:",
+      "status": "implemented",
+      "file": "reference/tags/timer-options.md",
+      "summary": "Divert target when the timer expires",
+      "lifecycle": "per-beat",
+      "grammar": "divert",
+      "expandable": false,
+      "keywords": [
+        "what happens when time runs out",
+        "timeout divert"
+      ],
+      "related": [
+        "tag:timer"
+      ]
+    },
+    {
+      "id": "tag:timer_stop",
+      "kind": "tag",
+      "name": "# timer_stop:",
+      "status": "implemented",
+      "file": "reference/tags/timer-options.md",
+      "summary": "Kill all timers. Dual door with the timer_stop() function",
+      "lifecycle": "per-beat",
+      "grammar": "(valueless)",
+      "expandable": false,
+      "keywords": [
+        "cancel the countdown via tag",
+        "stop the timer with a tag"
+      ],
+      "related": [
+        "tag:timer",
+        "fn:timer_stop"
+      ]
+    },
+    {
+      "id": "tag:timer_style",
+      "kind": "tag",
+      "name": "# timer_style:",
+      "status": "implemented",
+      "file": "reference/tags/timer-options.md",
+      "summary": "Timer widget appearance",
+      "lifecycle": "sticky",
+      "grammar": "bar | arc | digital | minimal | hidden",
+      "expandable": false,
+      "keywords": [
+        "timer appearance",
+        "bar or ring countdown"
+      ],
+      "related": [
+        "tag:timer"
+      ]
+    },
+    {
+      "id": "tag:timer_visible",
+      "kind": "tag",
+      "name": "# timer_visible:",
+      "status": "implemented",
+      "file": "reference/tags/timer-options.md",
+      "summary": "Show or hide the timer widget (including a monologue # gap: wait, which is a standard timer)",
+      "lifecycle": "sticky",
+      "grammar": "boolean",
+      "expandable": false,
+      "keywords": [
+        "hidden timer",
+        "invisible countdown"
+      ],
+      "related": [
+        "tag:timer"
+      ]
+    },
+    {
+      "id": "tag:timer_warning",
+      "kind": "tag",
+      "name": "# timer_warning:",
+      "status": "implemented",
+      "file": "reference/tags/timer-options.md",
+      "summary": "Seconds remaining at which the timer enters its warning state",
+      "lifecycle": "sticky",
+      "grammar": "seconds",
+      "expandable": false,
+      "keywords": [
+        "timer warning sound",
+        "alert when almost out of time"
+      ],
+      "related": [
+        "tag:timer",
+        "tag:sfx"
+      ]
+    },
+    {
+      "id": "tag:timer_urgency",
+      "kind": "tag",
+      "name": "# timer_urgency:",
+      "status": "implemented",
+      "file": "reference/tags/timer-options.md",
+      "summary": "Escalation effect as time runs out (accelerate is reserved, not built)",
+      "lifecycle": "sticky",
+      "grammar": "none | color_shift | pulse | heartbeat",
+      "expandable": false,
+      "keywords": [
+        "timer urgency effects",
+        "countdown panic escalation"
+      ],
+      "related": [
+        "tag:timer"
+      ]
+    },
+    {
+      "id": "tag:timer_position",
+      "kind": "tag",
+      "name": "# timer_position:",
+      "status": "implemented",
+      "file": "reference/tags/timer-options.md",
+      "summary": "Docked timer placement",
+      "lifecycle": "sticky",
+      "grammar": "top | bottom | top_left | top_right | bottom_left | bottom_right",
+      "expandable": false,
+      "keywords": [
+        "where the timer shows on screen",
+        "move the countdown display"
+      ],
+      "related": [
+        "tag:timer"
+      ]
+    },
+    {
+      "id": "tag:metronome_bpm",
+      "kind": "tag",
+      "name": "# metronome_bpm:",
+      "status": "implemented",
+      "file": "reference/tags/metronome.md",
+      "summary": "Metronome tempo; starts the metronome when set",
+      "lifecycle": "sticky",
+      "grammar": "number",
+      "expandable": true,
+      "keywords": [
+        "rhythm beat",
+        "metronome tempo",
+        "music timing game"
+      ],
+      "related": [
+        "fn:metronome_set_bpm",
+        "tag:metronome_stop"
+      ]
+    },
+    {
+      "id": "tag:metronome_sound",
+      "kind": "tag",
+      "name": "# metronome_sound:",
+      "status": "implemented",
+      "file": "reference/tags/metronome.md",
+      "summary": "Metronome tick sound",
+      "lifecycle": "sticky",
+      "grammar": "click | beep | drum | none",
+      "expandable": false,
+      "keywords": [
+        "metronome click sound",
+        "change the beat sound"
+      ],
+      "related": [
+        "tag:metronome_bpm"
+      ]
+    },
+    {
+      "id": "tag:metronome_beats",
+      "kind": "tag",
+      "name": "# metronome_beats:",
+      "status": "implemented",
+      "file": "reference/tags/metronome.md",
+      "summary": "Stop the metronome after N beats",
+      "lifecycle": "per-beat",
+      "grammar": "number",
+      "expandable": true,
+      "keywords": [
+        "beats per measure",
+        "accent beat"
+      ],
+      "related": [
+        "tag:metronome_bpm"
+      ]
+    },
+    {
+      "id": "tag:metronome_duration",
+      "kind": "tag",
+      "name": "# metronome_duration:",
+      "status": "implemented",
+      "file": "reference/tags/metronome.md",
+      "summary": "Stop the metronome after N seconds",
+      "lifecycle": "per-beat",
+      "grammar": "seconds",
+      "expandable": true,
+      "keywords": [
+        "metronome run length",
+        "how long the beat plays"
+      ],
+      "related": [
+        "tag:metronome_bpm"
+      ]
+    },
+    {
+      "id": "tag:metronome_stop",
+      "kind": "tag",
+      "name": "# metronome_stop:",
+      "status": "implemented",
+      "file": "reference/tags/metronome.md",
+      "summary": "Stop the metronome. Dual door with the metronome_stop() function",
+      "lifecycle": "per-beat",
+      "grammar": "(valueless)",
+      "expandable": false,
+      "keywords": [
+        "stop the metronome",
+        "end the rhythm section"
+      ],
+      "related": [
+        "tag:metronome_bpm",
+        "fn:metronome_stop"
+      ]
+    },
+    {
+      "id": "tag:qte_attempts",
+      "kind": "tag",
+      "name": "# qte_attempts:",
+      "status": "implemented",
+      "file": "reference/tags/qte.md",
+      "summary": "Attempts allowed per QTE",
+      "lifecycle": "sticky",
+      "grammar": "number",
+      "expandable": false,
+      "keywords": [
+        "quick time event retries",
+        "how many tries"
+      ],
+      "related": [
+        "fn:qte_prompt",
+        "recipe:quick-time-events"
+      ]
+    },
+    {
+      "id": "tag:qte_time_penalty",
+      "kind": "tag",
+      "name": "# qte_time_penalty:",
+      "status": "implemented",
+      "file": "reference/tags/qte.md",
+      "summary": "Seconds removed from the timer per failed attempt",
+      "lifecycle": "sticky",
+      "grammar": "seconds",
+      "expandable": false,
+      "keywords": [
+        "failed qte costs time",
+        "lose seconds on failure"
+      ],
+      "related": [
+        "fn:qte_prompt"
+      ]
+    },
+    {
+      "id": "tag:qte_fail_effect",
+      "kind": "tag",
+      "name": "# qte_fail_effect:",
+      "status": "implemented",
+      "file": "reference/tags/qte.md",
+      "summary": "Screen feedback on a failed QTE attempt",
+      "lifecycle": "sticky",
+      "grammar": "none | shake | flash_red | full",
+      "expandable": false,
+      "keywords": [
+        "screen effect on qte fail",
+        "shake on missed press"
+      ],
+      "related": [
+        "fn:qte_prompt",
+        "fn:screen_shake"
+      ]
+    },
+    {
+      "id": "tag:sfx",
+      "kind": "tag",
+      "name": "# sfx:",
+      "status": "implemented",
+      "file": "reference/tags/sfx.md",
+      "summary": "Play a sound file, its path literal from the story folder (door.ogg sits at the story root; media/door.ogg in the story's media/ folder)",
+      "lifecycle": "sticky",
+      "grammar": "prose",
+      "expandable": true,
+      "keywords": [
+        "play a sound effect",
+        "sound on this line"
+      ],
+      "related": [
+        "tag:timer_warning"
+      ]
+    },
+    {
+      "id": "tag:hud_action",
+      "kind": "tag",
+      "name": "# hud_action:",
+      "status": "implemented",
+      "file": "reference/tags/hud.md",
+      "summary": "Declare a persistent HUD button (declared once; effect persists in HUD state). Third part: a sandboxed action knot (logic + ~ hud_route()), or `-> knot` to route the story there directly with no action knot",
+      "lifecycle": "per-beat",
+      "grammar": "id, Label, action_knot — or — id, Label, -> knot",
+      "expandable": false,
+      "keywords": [
+        "persistent side button",
+        "inventory button",
+        "action the player can always press"
+      ],
+      "related": [
+        "fn:hud_route",
+        "tag:hud_uses",
+        "concept:hud-buttons"
+      ]
+    },
+    {
+      "id": "tag:hud_disable",
+      "kind": "tag",
+      "name": "# hud_disable:",
+      "status": "implemented",
+      "file": "reference/tags/hud.md",
+      "summary": "Disable HUD actions by id — one id, or several as a comma list (`fire, scan`; several tags in one beat also add up)",
+      "lifecycle": "per-beat",
+      "grammar": "prose",
+      "expandable": false,
+      "keywords": [
+        "grey out a hud button",
+        "disable a side button",
+        "disable several buttons at once"
+      ],
+      "related": [
+        "tag:hud_action",
+        "tag:hud_enable",
+        "tag:hud_cooldown"
+      ]
+    },
+    {
+      "id": "tag:hud_enable",
+      "kind": "tag",
+      "name": "# hud_enable:",
+      "status": "implemented",
+      "file": "reference/tags/hud.md",
+      "summary": "Re-enable HUD actions by id — one id, or several as a comma list (`fire, scan`; several tags in one beat also add up)",
+      "lifecycle": "per-beat",
+      "grammar": "prose",
+      "expandable": false,
+      "keywords": [
+        "re-enable a hud button",
+        "turn a side button back on",
+        "enable several buttons at once"
+      ],
+      "related": [
+        "tag:hud_action",
+        "tag:hud_disable"
+      ]
+    },
+    {
+      "id": "tag:hud_cooldown",
+      "kind": "tag",
+      "name": "# hud_cooldown:",
+      "status": "implemented",
+      "file": "reference/tags/hud.md",
+      "summary": "Lock a HUD button for N seconds after each successful press, so a chance action can't be spammed. The button sweeps back to full as it recharges; a press while it is locked does nothing and shows `available in X.X seconds` — or your message, where `[time]` is the seconds left (`Reactor cooling — [time]s`). The message is the last field and may contain commas. Runs on its own clock: not reset by knot changes, frozen while the game is paused, kept in saves",
+      "lifecycle": "per-beat",
+      "grammar": "id, seconds  — or —  id, seconds, message",
+      "expandable": false,
+      "keywords": [
+        "cooldown on a button",
+        "stop the player spamming a button",
+        "rate limit a hud button",
+        "lock a button for a few seconds",
+        "button recharge",
+        "can't press again for N seconds"
+      ],
+      "related": [
+        "tag:hud_action",
+        "tag:hud_uses",
+        "tag:hud_disable"
+      ]
+    },
+    {
+      "id": "tag:hud_clear",
+      "kind": "tag",
+      "name": "# hud_clear:",
+      "status": "implemented",
+      "file": "reference/tags/hud.md",
+      "summary": "Remove all HUD actions",
+      "lifecycle": "per-beat",
+      "grammar": "boolean",
+      "expandable": false,
+      "keywords": [
+        "remove all hud buttons",
+        "clear the side buttons"
+      ],
+      "related": [
+        "tag:hud_action"
+      ]
+    },
+    {
+      "id": "tag:hud_uses",
+      "kind": "tag",
+      "name": "# hud_uses:",
+      "status": "implemented",
+      "file": "reference/tags/hud.md",
+      "summary": "Set a per-scene use limit for a HUD action",
+      "lifecycle": "per-beat",
+      "grammar": "id, count",
+      "expandable": false,
+      "keywords": [
+        "limited use button",
+        "button with charges"
+      ],
+      "related": [
+        "tag:hud_action"
+      ]
+    },
+    {
+      "id": "tag:hud_output",
+      "kind": "tag",
+      "name": "# hud_output:",
+      "status": "implemented",
+      "file": "reference/tags/hud.md",
+      "summary": "Where HUD action result text appears",
+      "lifecycle": "sticky",
+      "grammar": "toast | inline",
+      "expandable": false,
+      "keywords": [
+        "hud action result routing",
+        "where hud results go"
+      ],
+      "related": [
+        "tag:hud_action"
+      ]
+    },
+    {
+      "id": "tag:outfit",
+      "kind": "tag",
+      "name": "# outfit:",
+      "status": "implemented",
+      "file": "reference/tags/outfit.md",
+      "summary": "Semantic outfit search for the speaking character. A character starts UN-WORN (bare character-root media scope) until this fires — outfits are opt-in, not auto-applied. Two reserved values: `default` re-selects the character's declared default outfit; `none` un-wears back to the character-root scope",
+      "lifecycle": "per-beat",
+      "grammar": "prose",
+      "expandable": true,
+      "keywords": [
+        "change character clothes",
+        "wear an outfit",
+        "character appearance state"
+      ],
+      "related": [
+        "tag:outfit_series",
+        "tag:outfit_request",
+        "tag:outfit_menu",
+        "concept:character-outfits",
+        "concept:media-selection",
+        "recipe:outfits-and-transitions"
+      ]
+    },
+    {
+      "id": "tag:outfit_for",
+      "kind": "tag",
+      "name": "# outfit_for:",
+      "status": "implemented",
+      "file": "reference/tags/outfit.md",
+      "summary": "Character slot the outfit tags apply to. Target resolution: outfit_for → current speaker → the sole slot of a single-character story; unresolvable = Transparency warning, tag ignored",
+      "lifecycle": "per-beat",
+      "grammar": "prose",
+      "expandable": false,
+      "keywords": [
+        "outfit for a specific character slot",
+        "dress a particular character"
+      ],
+      "related": [
+        "tag:outfit"
+      ]
+    },
+    {
+      "id": "tag:outfit_not",
+      "kind": "tag",
+      "name": "# outfit_not:",
+      "status": "implemented",
+      "file": "reference/tags/outfit.md",
+      "summary": "Exclusion terms for the outfit search",
+      "lifecycle": "per-beat",
+      "grammar": "comma-list",
+      "expandable": true,
+      "keywords": [
+        "exclude outfit from search",
+        "never match this outfit"
+      ],
+      "related": [
+        "tag:outfit"
+      ]
+    },
+    {
+      "id": "tag:outfit_request",
+      "kind": "tag",
+      "name": "# outfit_request:",
+      "status": "implemented",
+      "file": "reference/tags/outfit-request.md",
+      "summary": "Resolve a free-text request that the story has already classified as belonging to this capability domain against the target character's outfits. Verdict written to <slot>_request_outcome (exact|substitute|unresolved) / <slot>_request_outfit (stable id) / <slot>_request_label (short human-facing outfit label, falling back to a humanized id) / <slot>_request_reason. exact/substitute AUTO-APPLY the winner and fall through; unresolved applies nothing and takes # on_unresolved: so the story can ask for clarification. Target resolution mirrors # outfit: (outfit_request_for → speaker → sole slot)",
+      "lifecycle": "per-beat",
+      "grammar": "prose",
+      "expandable": true,
+      "keywords": [
+        "player asks character to change clothes",
+        "resolve a clothing request",
+        "request an activity outfit"
+      ],
+      "related": [
+        "tag:on_unresolved",
+        "tag:outfit",
+        "tag:outfit_menu",
+        "diag:outfit-request-without-unresolved"
+      ]
+    },
+    {
+      "id": "tag:outfit_request_for",
+      "kind": "tag",
+      "name": "# outfit_request_for:",
+      "status": "implemented",
+      "file": "reference/tags/outfit-request.md",
+      "summary": "Character slot # outfit_request: applies to (mirrors # outfit_for:)",
+      "lifecycle": "per-beat",
+      "grammar": "prose",
+      "expandable": false,
+      "keywords": [
+        "outfit request target slot",
+        "which character the request is for"
+      ],
+      "related": [
+        "tag:outfit_request"
+      ]
+    },
+    {
+      "id": "tag:on_unresolved",
+      "kind": "tag",
+      "name": "# on_unresolved:",
+      "status": "implemented",
+      "file": "reference/tags/outfit-request.md",
+      "summary": "Clarification divert taken when # outfit_request: returns `unresolved` because it cannot responsibly identify an exact or substitute option. exact/substitute ignore it and fall through",
+      "lifecycle": "per-beat",
+      "grammar": "divert",
+      "expandable": false,
+      "keywords": [
+        "clarify an ambiguous request",
+        "fallback when request fails"
+      ],
+      "related": [
+        "tag:outfit_request"
+      ]
+    },
+    {
+      "id": "tag:outfit_menu",
+      "kind": "tag",
+      "name": "# outfit_menu:",
+      "status": "implemented",
+      "file": "reference/tags/outfit-menu.md",
+      "summary": "Open a modal selection list of the target character's outfits — one row per outfit, a series outfit is ONE row (never its stages) — (label + fits/prompt description + square thumbnail) and wait for the player's pick. Value = overlay title (empty = default). No LLM call and NO auto-apply: the pick is written to <slot>_request_outcome (always `exact`) / <slot>_request_outfit / <slot>_request_label / <slot>_request_reason (empty) / <slot>_request_desc, then the story falls through to the knot's divert — read the VARs there (never in this knot), confirm with the player, and commit via `# outfit: $<slot>_request_outfit$` (a series starts at stage 1; the story advances stages). The menu is a mandatory pick (no dismiss); author any decline path as a choice on the confirmation knot. Belongs on a contentless logic knot (tags + divert). Target resolution mirrors # outfit: (outfit_menu_for → speaker → sole slot)",
+      "lifecycle": "per-beat",
+      "grammar": "prose",
+      "expandable": true,
+      "keywords": [
+        "let the player pick an outfit from a list",
+        "outfit dropdown menu",
+        "selection list of outfits with thumbnails"
+      ],
+      "related": [
+        "tag:outfit_menu_for",
+        "tag:outfit",
+        "tag:outfit_request",
+        "tag:outfit_series",
+        "diag:outfit-menu-var-same-knot",
+        "diag:outfit-hardcoded"
+      ]
+    },
+    {
+      "id": "tag:outfit_menu_for",
+      "kind": "tag",
+      "name": "# outfit_menu_for:",
+      "status": "implemented",
+      "file": "reference/tags/outfit-menu.md",
+      "summary": "Character slot # outfit_menu: applies to (mirrors # outfit_for:)",
+      "lifecycle": "per-beat",
+      "grammar": "prose",
+      "expandable": false,
+      "keywords": [
+        "outfit menu target slot",
+        "which character the menu lists"
+      ],
+      "related": [
+        "tag:outfit_menu"
+      ]
+    },
+    {
+      "id": "tag:outfit_series",
+      "kind": "tag",
+      "name": "# outfit_series:",
+      "status": "implemented",
+      "file": "reference/tags/outfit.md",
+      "summary": "Step (+N/-N) or set (absolute N) the outfit-series index — plain forms only, no dice/ran. Stages are the character's data (count and looks differ per character): advance relatively as the story moves on and branch on <slot>_outfit_index / _outfit_count / _outfit_at_end",
+      "lifecycle": "per-beat",
+      "grammar": "delta-expr",
+      "expandable": true,
+      "keywords": [
+        "outfit with numbered stages",
+        "progressive outfit states"
+      ],
+      "related": [
+        "tag:outfit",
+        "tag:outfit_transition",
+        "concept:character-outfits",
+        "diag:outfit-hardcoded"
+      ]
+    },
+    {
+      "id": "tag:outfit_transition",
+      "kind": "tag",
+      "name": "# outfit_transition:",
+      "status": "implemented",
+      "file": "reference/tags/outfit.md",
+      "summary": "Knot-level: entering the knot auto-advances the target slot's series (+1, clamped) and plays it as a transition — one random image from the transition folder (<base>/t<N>) when it has images, else the whole knot is SKIPPED straight to its final divert (nothing inside runs). Value = target slot; bare form resolves speaker → sole slot. Never combine with # outfit_series",
+      "lifecycle": "sticky",
+      "grammar": "prose",
+      "expandable": false,
+      "keywords": [
+        "outfit change animation knot",
+        "transition between outfit stages"
+      ],
+      "related": [
+        "tag:outfit_series",
+        "diag:transition-knot-exit"
+      ]
+    },
+    {
+      "id": "tag:theme",
+      "kind": "tag",
+      "name": "# theme:",
+      "status": "implemented",
+      "file": "reference/tags/theme.md",
+      "summary": "Apply a named theme declared in the /* THEMES: */ header block. Sticky GLOBAL: stays active across knot changes until the next # theme: tag (never auto-cleared). Unknown names warn and play (current theme keeps). User settings override theme values (user > theme > app default)",
+      "lifecycle": "per-beat",
+      "grammar": "prose",
+      "expandable": false,
+      "keywords": [
+        "change ui colors",
+        "story visual theme",
+        "dark mood styling"
+      ],
+      "related": [
+        "block:themes",
+        "diag:undeclared-theme"
+      ]
+    },
+    {
+      "id": "tag:wheel",
+      "kind": "tag",
+      "name": "# wheel:",
+      "status": "implemented",
+      "file": "reference/tags/wheel.md",
+      "summary": "Apply a named wheel preset declared in the /* WHEELS: */ header block. Sticky GLOBAL: stays active until the next # wheel: tag. EMPTY value resets to the zero-effort auto default. Unknown names warn and play (current preset keeps)",
+      "lifecycle": "per-beat",
+      "grammar": "prose",
+      "expandable": false,
+      "keywords": [
+        "word wheel",
+        "radial choice menu",
+        "dialogue wheel preset",
+        "controller friendly choices"
+      ],
+      "related": [
+        "block:wheels",
+        "tag:input",
+        "diag:undeclared-wheel"
+      ]
+    },
+    {
+      "id": "tag:wheel_slot",
+      "kind": "tag",
+      "name": "# wheel_slot:",
+      "status": "implemented",
+      "file": "reference/tags/wheel.md",
+      "summary": "Pin an Ink choice to a wheel position. Put it INSIDE the bracket (`* [Get in # wheel_slot: right]`) or on bare choice text — a tag AFTER `]` silently fails to attach (linted). Untagged choices are LLM-placed",
+      "lifecycle": "per-beat",
+      "grammar": "up | up_right | right | down_right | down | down_left | left | up_left",
+      "expandable": false,
+      "keywords": [
+        "pin a choice to a wheel position",
+        "put this choice on the right side"
+      ],
+      "related": [
+        "tag:wheel",
+        "diag:wheel-slot-misplaced"
+      ]
+    },
+    {
+      "id": "tag:wheel_x",
+      "kind": "tag",
+      "name": "# wheel_x:",
+      "status": "implemented",
+      "file": "reference/tags/wheel.md",
+      "summary": "X-axis pole labels as a comma pair: left pole, right pole (e.g. `Back off, Press`)",
+      "lifecycle": "per-beat",
+      "grammar": "NegPole, PosPole",
+      "expandable": false,
+      "keywords": [
+        "wheel axis label horizontal",
+        "name the wheel x axis"
+      ],
+      "related": [
+        "tag:wheel"
+      ]
+    },
+    {
+      "id": "tag:wheel_y",
+      "kind": "tag",
+      "name": "# wheel_y:",
+      "status": "implemented",
+      "file": "reference/tags/wheel.md",
+      "summary": "Y-axis pole labels as a comma pair: bottom pole, top pole (e.g. `Hostile, Sympathetic`)",
+      "lifecycle": "per-beat",
+      "grammar": "NegPole, PosPole",
+      "expandable": false,
+      "keywords": [
+        "wheel axis label vertical",
+        "name the wheel y axis"
+      ],
+      "related": [
+        "tag:wheel"
+      ]
+    },
+    {
+      "id": "tag:wheel_up",
+      "kind": "tag",
+      "name": "# wheel_up:",
+      "status": "implemented",
+      "file": "reference/tags/wheel.md",
+      "summary": "Wheel position content: quoted = said verbatim, unquoted = LLM hint written in the player's voice",
+      "lifecycle": "per-beat",
+      "grammar": "prose",
+      "expandable": true,
+      "keywords": [
+        "wheel position up",
+        "top wheel option"
+      ],
+      "related": [
+        "tag:wheel"
+      ]
+    },
+    {
+      "id": "tag:wheel_up_right",
+      "kind": "tag",
+      "name": "# wheel_up_right:",
+      "status": "implemented",
+      "file": "reference/tags/wheel.md",
+      "summary": "Wheel position content (see # wheel_up:)",
+      "lifecycle": "per-beat",
+      "grammar": "prose",
+      "expandable": true,
+      "keywords": [
+        "wheel position up right",
+        "upper right wheel option"
+      ],
+      "related": [
+        "tag:wheel"
+      ]
+    },
+    {
+      "id": "tag:wheel_right",
+      "kind": "tag",
+      "name": "# wheel_right:",
+      "status": "implemented",
+      "file": "reference/tags/wheel.md",
+      "summary": "Wheel position content (see # wheel_up:)",
+      "lifecycle": "per-beat",
+      "grammar": "prose",
+      "expandable": true,
+      "keywords": [
+        "wheel position right",
+        "right wheel option"
+      ],
+      "related": [
+        "tag:wheel"
+      ]
+    },
+    {
+      "id": "tag:wheel_down_right",
+      "kind": "tag",
+      "name": "# wheel_down_right:",
+      "status": "implemented",
+      "file": "reference/tags/wheel.md",
+      "summary": "Wheel position content (see # wheel_up:)",
+      "lifecycle": "per-beat",
+      "grammar": "prose",
+      "expandable": true,
+      "keywords": [
+        "wheel position down right",
+        "lower right wheel option"
+      ],
+      "related": [
+        "tag:wheel"
+      ]
+    },
+    {
+      "id": "tag:wheel_down",
+      "kind": "tag",
+      "name": "# wheel_down:",
+      "status": "implemented",
+      "file": "reference/tags/wheel.md",
+      "summary": "Wheel position content (see # wheel_up:)",
+      "lifecycle": "per-beat",
+      "grammar": "prose",
+      "expandable": true,
+      "keywords": [
+        "wheel position down",
+        "bottom wheel option"
+      ],
+      "related": [
+        "tag:wheel"
+      ]
+    },
+    {
+      "id": "tag:wheel_down_left",
+      "kind": "tag",
+      "name": "# wheel_down_left:",
+      "status": "implemented",
+      "file": "reference/tags/wheel.md",
+      "summary": "Wheel position content (see # wheel_up:)",
+      "lifecycle": "per-beat",
+      "grammar": "prose",
+      "expandable": true,
+      "keywords": [
+        "wheel position down left",
+        "lower left wheel option"
+      ],
+      "related": [
+        "tag:wheel"
+      ]
+    },
+    {
+      "id": "tag:wheel_left",
+      "kind": "tag",
+      "name": "# wheel_left:",
+      "status": "implemented",
+      "file": "reference/tags/wheel.md",
+      "summary": "Wheel position content (see # wheel_up:)",
+      "lifecycle": "per-beat",
+      "grammar": "prose",
+      "expandable": true,
+      "keywords": [
+        "wheel position left",
+        "left wheel option"
+      ],
+      "related": [
+        "tag:wheel"
+      ]
+    },
+    {
+      "id": "tag:wheel_up_left",
+      "kind": "tag",
+      "name": "# wheel_up_left:",
+      "status": "implemented",
+      "file": "reference/tags/wheel.md",
+      "summary": "Wheel position content (see # wheel_up:)",
+      "lifecycle": "per-beat",
+      "grammar": "prose",
+      "expandable": true,
+      "keywords": [
+        "wheel position up left",
+        "upper left wheel option"
+      ],
+      "related": [
+        "tag:wheel"
+      ]
+    },
+    {
+      "id": "tag:wheel_mood",
+      "kind": "tag",
+      "name": "# wheel_mood:",
+      "status": "implemented",
+      "file": "reference/tags/wheel.md",
+      "summary": "Emotional register hint for the LLM fill (e.g. tense, playful)",
+      "lifecycle": "per-beat",
+      "grammar": "prose",
+      "expandable": true,
+      "keywords": [
+        "wheel mood coloring",
+        "tone tint on wheel options"
+      ],
+      "related": [
+        "tag:wheel"
+      ]
+    },
+    {
+      "id": "tag:wheel_mode",
+      "kind": "tag",
+      "name": "# wheel_mode:",
+      "status": "implemented",
+      "file": "reference/tags/wheel.md",
+      "summary": "Free-form question-type hint for the LLM fill (e.g. interrogation, smalltalk, locations)",
+      "lifecycle": "per-beat",
+      "grammar": "prose",
+      "expandable": false,
+      "keywords": [
+        "wheel fill mode",
+        "how wheel options are generated"
+      ],
+      "related": [
+        "tag:wheel"
+      ]
+    },
+    {
+      "id": "tag:wheel_options",
+      "kind": "tag",
+      "name": "# wheel_options:",
+      "status": "implemented",
+      "file": "reference/tags/wheel.md",
+      "summary": "Segment cap for this wheel (2-8); segments widen proportionally",
+      "lifecycle": "per-beat",
+      "grammar": "number",
+      "expandable": false,
+      "keywords": [
+        "wheel option count",
+        "how many wheel entries"
+      ],
+      "related": [
+        "tag:wheel"
+      ]
+    },
+    {
+      "id": "tag:wheel_static",
+      "kind": "tag",
+      "name": "# wheel_static:",
+      "status": "implemented",
+      "file": "reference/tags/wheel.md",
+      "summary": "No LLM fill: only concrete segments render (quoted positions, pinned choices, HUD actions). Hint positions cannot be realized (linted)",
+      "lifecycle": "per-beat",
+      "grammar": "boolean",
+      "expandable": false,
+      "keywords": [
+        "wheel without llm fill",
+        "verbatim wheel entries"
+      ],
+      "related": [
+        "tag:wheel"
+      ]
+    },
+    {
+      "id": "tag:wheel_show_axes",
+      "kind": "tag",
+      "name": "# wheel_show_axes:",
+      "status": "implemented",
+      "file": "reference/tags/wheel.md",
+      "summary": "Show faint axis pole labels at the cardinal points",
+      "lifecycle": "per-beat",
+      "grammar": "boolean",
+      "expandable": false,
+      "keywords": [
+        "show wheel axis labels",
+        "display wheel axes"
+      ],
+      "related": [
+        "tag:wheel"
+      ]
+    },
+    {
+      "id": "tag:wheel_color_code",
+      "kind": "tag",
+      "name": "# wheel_color_code:",
+      "status": "implemented",
+      "file": "reference/tags/wheel.md",
+      "summary": "Sentiment tint on SAY segments (agree/disagree/neutral). Kind-based coloring of choice/HUD segments is always on and not affected",
+      "lifecycle": "per-beat",
+      "grammar": "boolean",
+      "expandable": false,
+      "keywords": [
+        "wheel color coding",
+        "color the wheel choices"
+      ],
+      "related": [
+        "tag:wheel"
+      ]
+    },
+    {
+      "id": "tag:wheel_enabled",
+      "kind": "tag",
+      "name": "# wheel_enabled:",
+      "status": "implemented",
+      "file": "reference/tags/wheel.md",
+      "summary": "Scene-scoped wheel off-switch (false = text input only for this knot)",
+      "lifecycle": "sticky",
+      "grammar": "boolean",
+      "expandable": false,
+      "keywords": [
+        "turn the wheel off",
+        "disable the word wheel"
+      ],
+      "related": [
+        "tag:wheel"
+      ]
+    },
+    {
+      "id": "tag:wheel_topics",
+      "kind": "tag",
+      "name": "# wheel_topics:",
+      "status": "implemented",
+      "file": "reference/tags/wheel.md",
+      "summary": "Topic hints for the LLM fill (things already revealed in the story, never spoilers)",
+      "lifecycle": "sticky",
+      "grammar": "comma-list",
+      "expandable": false,
+      "keywords": [
+        "suggest wheel topics",
+        "wheel conversation subjects"
+      ],
+      "related": [
+        "tag:wheel"
+      ]
+    },
+    {
+      "id": "tag:scene",
+      "kind": "tag",
+      "name": "# scene:",
+      "status": "reserved",
+      "file": "reference/reserved.md",
+      "summary": "Reserved: scene metadata (today an inert organizational label)",
+      "lifecycle": "sticky",
+      "grammar": "prose",
+      "expandable": true
+    },
+    {
+      "id": "tag:screen_effect",
+      "kind": "tag",
+      "name": "# screen_effect:",
+      "status": "reserved",
+      "file": "reference/reserved.md",
+      "summary": "Reserved: future screen effects (never bare # effect: — too close to # media_effect:)",
+      "lifecycle": "sticky",
+      "grammar": "prose",
+      "expandable": false
+    },
+    {
+      "id": "tag:music",
+      "kind": "tag",
+      "name": "# music:",
+      "status": "reserved",
+      "file": "reference/reserved.md",
+      "summary": "Reserved: background music (not implemented yet)",
+      "lifecycle": "sticky",
+      "grammar": "prose",
+      "expandable": false
+    },
+    {
+      "id": "tag:media_count",
+      "kind": "tag",
+      "name": "# media_count:",
+      "status": "implemented",
+      "file": "reference/tags/media_count.md",
+      "summary": "Keep the top N hits of a # media: description search as the playlist instead of the default 7 (media_next / media_prev / media_random cycle them; # media_per_line: picks among them). Setting it switches the search to pool mode: the hits stay in CLIP score order and no ranker LLM call is made — # media_not: still runs its exclusion pass. The image shown is the top hit. Ignored by a named file",
+      "lifecycle": "per-beat",
+      "grammar": "number",
+      "expandable": false,
+      "keywords": [
+        "more than 7 images",
+        "bigger image pool",
+        "keep N search results",
+        "how many images a search keeps"
+      ],
+      "related": [
+        "tag:media",
+        "tag:media_next",
+        "tag:media_per_line"
+      ]
+    },
+    {
+      "id": "tag:media_zone",
+      "kind": "tag",
+      "name": "# media_zone:",
+      "status": "reserved",
+      "file": "reference/reserved.md",
+      "summary": "Reserved: named video segment from a .zones.yaml sidecar",
+      "lifecycle": "per-beat",
+      "grammar": "prose",
+      "expandable": false
+    },
+    {
+      "id": "tag:voice",
+      "kind": "tag",
+      "name": "# voice:",
+      "status": "reserved",
+      "file": "reference/reserved.md",
+      "summary": "Reserved: TTS voice selection (TTS default off)",
+      "lifecycle": "sticky",
+      "grammar": "prose",
+      "expandable": false
+    },
+    {
+      "id": "tag:ambient",
+      "kind": "tag",
+      "name": "# ambient:",
+      "status": "reserved",
+      "file": "reference/reserved.md",
+      "summary": "Reserved: ambient sound bed",
+      "lifecycle": "sticky",
+      "grammar": "prose",
+      "expandable": false
+    },
+    {
+      "id": "tag:audio_effect",
+      "kind": "tag",
+      "name": "# audio_effect:",
+      "status": "reserved",
+      "file": "reference/reserved.md",
+      "summary": "Reserved: audio bus effect preset",
+      "lifecycle": "sticky",
+      "grammar": "prose",
+      "expandable": false
+    },
+    {
+      "id": "tag:haptic",
+      "kind": "tag",
+      "name": "# haptic:",
+      "status": "reserved",
+      "file": "reference/reserved.md",
+      "summary": "Reserved: vibration feedback",
+      "lifecycle": "per-beat",
+      "grammar": "light | medium | heavy",
+      "expandable": false
+    },
+    {
+      "id": "tag:checkpoint_protected",
+      "kind": "tag",
+      "name": "# checkpoint_protected:",
+      "status": "reserved",
+      "file": "reference/reserved.md",
+      "summary": "Reserved: protected checkpoint",
+      "lifecycle": "per-beat",
+      "grammar": "boolean",
+      "expandable": false
+    },
+    {
+      "id": "tag:checkpoint",
+      "kind": "tag",
+      "name": "# checkpoint:",
+      "status": "implemented",
+      "file": "reference/tags/checkpoint.md",
+      "summary": "Silently write/overwrite this story's checkpoint save slot at the first settle at/after this segment. Value = the checkpoint's label (chapter name), shown in the Continue dialog (chapter select), the Save/Load dialog, and the death screen. The label slugs to the slot name, so the same label always overwrites the same slot; keep labels unique per story. NOT $var$-expanded. The snapshot records the cast that reached it.",
+      "lifecycle": "per-beat",
+      "grammar": "prose",
+      "expandable": false,
+      "keywords": [
+        "chapter checkpoint save",
+        "save point the player can return to",
+        "chapter select",
+        "resume from a chapter",
+        "checkpoint before a boss"
+      ],
+      "related": [
+        "tag:death",
+        "diag:checkpoint-empty-label",
+        "diag:checkpoint-duplicate-label",
+        "diag:checkpoint-in-death-knot"
+      ]
+    },
+    {
+      "id": "tag:death",
+      "kind": "tag",
+      "name": "# death:",
+      "status": "implemented",
+      "file": "reference/tags/death.md",
+      "summary": "Game over: the knot's prose plays first, then the death screen shows at the END settle (the death knot must end with -> END). Value = the death message (empty = \"You died.\"). Increments the permanent times_died STORY_STAT (story-wide + per-character run) immediately. The screen offers Continue-from-last-checkpoint (when one exists), Restart, and Quit; no completion is credited.",
+      "lifecycle": "per-beat",
+      "grammar": "prose",
+      "expandable": true,
+      "keywords": [
+        "game over screen",
+        "player death",
+        "failure state",
+        "kill the player",
+        "restart after dying",
+        "continue from last checkpoint"
+      ],
+      "related": [
+        "tag:death_hint",
+        "tag:checkpoint",
+        "diag:death-missing-end"
+      ]
+    },
+    {
+      "id": "tag:death_hint",
+      "kind": "tag",
+      "name": "# death_hint:",
+      "status": "implemented",
+      "file": "reference/tags/death.md",
+      "summary": "Optional retry hint shown under the # death: message on the death screen (e.g. \"Try dodging left\"). Same segment as # death:; ignored without it.",
+      "lifecycle": "per-beat",
+      "grammar": "prose",
+      "expandable": true,
+      "keywords": [
+        "retry hint on the death screen",
+        "tip after dying"
+      ],
+      "related": [
+        "tag:death",
+        "diag:death-hint-orphan"
+      ]
+    },
+    {
+      "id": "family:beat_",
+      "kind": "tag-family",
+      "name": "# beat_<slot>:",
+      "status": "implemented",
+      "file": "reference/tags/families.md",
+      "summary": "Per-slot turn-to direction (per-beat like # beat:; cleared by the beat_ prefix loop)",
+      "lifecycle": "per-beat",
+      "grammar": "prose",
+      "expandable": true,
+      "keywords": [
+        "direct one character in a group scene",
+        "per character beat"
+      ],
+      "related": [
+        "tag:beat",
+        "tag:room"
+      ]
+    },
+    {
+      "id": "family:direction_",
+      "kind": "tag-family",
+      "name": "# direction_<slot>:",
+      "status": "implemented",
+      "file": "reference/tags/families.md",
+      "summary": "Per-slot sticky standing direction (a scene override of the story-scoped _direction_<slot> VAR)",
+      "lifecycle": "sticky",
+      "grammar": "prose",
+      "expandable": true,
+      "keywords": [
+        "standing direction for one character",
+        "secret role brief",
+        "only one character knows"
+      ],
+      "related": [
+        "family:beat_",
+        "concept:dialogue-scenes"
+      ]
+    },
+    {
+      "id": "family:interjection_topics_",
+      "kind": "tag-family",
+      "name": "# interjection_topics_<slot>:",
+      "status": "implemented",
+      "file": "reference/tags/families.md",
+      "summary": "Per-slot scene override of the character's interjection topics",
+      "lifecycle": "sticky",
+      "grammar": "prose",
+      "expandable": false,
+      "keywords": [
+        "what a bystander interrupts about",
+        "per character interruption topics"
+      ],
+      "related": [
+        "tag:interjections"
+      ]
+    },
+    {
+      "id": "fn:media",
+      "kind": "function",
+      "name": "media(source)",
+      "status": "implemented",
+      "file": "reference/functions/media.md",
+      "summary": "Function form of # media: — resolve and show media from logic, honoring all # media_* options.",
+      "signature": "media(source)",
+      "keywords": [
+        "show image from logic",
+        "media function call"
+      ],
+      "related": [
+        "tag:media",
+        "fn:media_video",
+        "fn:clear_media"
+      ]
+    },
+    {
+      "id": "fn:media_video",
+      "kind": "function",
+      "name": "media_video(source)",
+      "status": "implemented",
+      "file": "reference/functions/media_video.md",
+      "summary": "Video-only form of media(): resolve and play a video from logic, honoring the # media_* options (# media_loop: N plays it N times). Never shows a photo — a miss shows the placeholder.",
+      "signature": "media_video(source)",
+      "keywords": [
+        "play a video",
+        "show a video clip",
+        "loop a video n times",
+        "only search videos"
+      ],
+      "related": [
+        "fn:media",
+        "tag:media_type",
+        "tag:media_loop"
+      ]
+    },
+    {
+      "id": "fn:clear_media",
+      "kind": "function",
+      "name": "clear_media()",
+      "status": "implemented",
+      "file": "reference/functions/clear_media.md",
+      "summary": "Clear the displayed media without changing the persistence mode.",
+      "signature": "clear_media()",
+      "keywords": [
+        "remove the image",
+        "blank the screen media"
+      ],
+      "related": [
+        "tag:media_persistent"
+      ]
+    },
+    {
+      "id": "fn:hud_route",
+      "kind": "function",
+      "name": "hud_route(target)",
+      "status": "implemented",
+      "file": "reference/functions/hud_route.md",
+      "summary": "Route a sandboxed HUD action knot's outcome back into the story at a named knot.",
+      "signature": "hud_route(target)",
+      "keywords": [
+        "hud action jump",
+        "route hud to knot",
+        "leave a loop from a button"
+      ],
+      "related": [
+        "tag:hud_action",
+        "concept:hud-buttons"
+      ]
+    },
+    {
+      "id": "fn:timer_cancel",
+      "kind": "function",
+      "name": "timer_cancel()",
+      "status": "implemented",
+      "file": "reference/functions/timer-control.md",
+      "summary": "Cancel the active timer silently (no fail divert fires).",
+      "signature": "timer_cancel()",
+      "keywords": [
+        "cancel countdown",
+        "player made it in time"
+      ],
+      "related": [
+        "tag:timer",
+        "fn:timer_stop"
+      ]
+    },
+    {
+      "id": "fn:timer_pause",
+      "kind": "function",
+      "name": "timer_pause()",
+      "status": "implemented",
+      "file": "reference/functions/timer-control.md",
+      "summary": "Pause the active timer's countdown.",
+      "signature": "timer_pause()",
+      "keywords": [
+        "pause the timer",
+        "freeze the countdown"
+      ],
+      "related": [
+        "fn:timer_resume"
+      ]
+    },
+    {
+      "id": "fn:timer_resume",
+      "kind": "function",
+      "name": "timer_resume()",
+      "status": "implemented",
+      "file": "reference/functions/timer-control.md",
+      "summary": "Resume a paused timer.",
+      "signature": "timer_resume()",
+      "keywords": [
+        "resume the timer",
+        "unpause the countdown"
+      ],
+      "related": [
+        "fn:timer_pause"
+      ]
+    },
+    {
+      "id": "fn:timer_stop",
+      "kind": "function",
+      "name": "timer_stop()",
+      "status": "implemented",
+      "file": "reference/functions/timer-control.md",
+      "summary": "Stop the active timer (function form of # timer_stop:).",
+      "signature": "timer_stop()",
+      "keywords": [
+        "stop the countdown",
+        "kill the timer from logic"
+      ],
+      "related": [
+        "tag:timer"
+      ]
+    },
+    {
+      "id": "fn:metronome_set_bpm",
+      "kind": "function",
+      "name": "metronome_set_bpm(bpm)",
+      "status": "implemented",
+      "file": "reference/functions/metronome.md",
+      "summary": "Change the running metronome's tempo from logic.",
+      "signature": "metronome_set_bpm(bpm)",
+      "keywords": [
+        "change tempo",
+        "speed up the beat"
+      ],
+      "related": [
+        "tag:metronome_bpm"
+      ]
+    },
+    {
+      "id": "fn:metronome_stop",
+      "kind": "function",
+      "name": "metronome_stop()",
+      "status": "implemented",
+      "file": "reference/functions/metronome.md",
+      "summary": "Stop the metronome (function form of # metronome_stop:).",
+      "signature": "metronome_stop()",
+      "keywords": [
+        "stop the beat",
+        "end the metronome from logic"
+      ],
+      "related": [
+        "tag:metronome_bpm"
+      ]
+    },
+    {
+      "id": "fn:pacing_pause",
+      "kind": "function",
+      "name": "pacing_pause(seconds)",
+      "status": "implemented",
+      "file": "reference/functions/pacing.md",
+      "summary": "Hold the story for a number of seconds (decimals allowed) before the next line.",
+      "signature": "pacing_pause(seconds)",
+      "keywords": [
+        "dramatic pause",
+        "wait before next line"
+      ],
+      "related": [
+        "fn:pacing_speed"
+      ]
+    },
+    {
+      "id": "fn:pacing_speed",
+      "kind": "function",
+      "name": "pacing_speed(speed)",
+      "status": "implemented",
+      "file": "reference/functions/pacing.md",
+      "summary": "Set the text reveal speed multiplier.",
+      "signature": "pacing_speed(speed)",
+      "keywords": [
+        "text speed",
+        "slow typewriter effect"
+      ],
+      "related": [
+        "fn:pacing_pause"
+      ]
+    },
+    {
+      "id": "fn:qte_prompt",
+      "kind": "function",
+      "name": "qte_prompt(action, duration, fail)",
+      "status": "implemented",
+      "file": "reference/functions/qte.md",
+      "summary": "Single-button quick-time event: press the shown action within the duration or divert to fail.",
+      "signature": "qte_prompt(action, duration, fail)",
+      "keywords": [
+        "quick time event",
+        "press button in time",
+        "reaction test"
+      ],
+      "related": [
+        "fn:qte_sequence",
+        "fn:qte_mash",
+        "tag:qte_attempts",
+        "recipe:quick-time-events"
+      ]
+    },
+    {
+      "id": "fn:qte_sequence",
+      "kind": "function",
+      "name": "qte_sequence(buttons, duration, fail)",
+      "status": "implemented",
+      "file": "reference/functions/qte.md",
+      "summary": "Multi-button sequence QTE: enter the button string in order within the duration.",
+      "signature": "qte_sequence(buttons, duration, fail)",
+      "keywords": [
+        "button combo",
+        "sequence challenge"
+      ],
+      "related": [
+        "fn:qte_prompt"
+      ]
+    },
+    {
+      "id": "fn:qte_mash",
+      "kind": "function",
+      "name": "qte_mash(button, target, duration, fail)",
+      "status": "implemented",
+      "file": "reference/functions/qte.md",
+      "summary": "Mash QTE: press one button a target number of times within the duration.",
+      "signature": "qte_mash(button, target, duration, fail)",
+      "keywords": [
+        "button mashing",
+        "rapid press challenge"
+      ],
+      "related": [
+        "fn:qte_prompt"
+      ]
+    },
+    {
+      "id": "fn:qte_choice",
+      "kind": "function",
+      "name": "qte_choice(options, duration, fail)",
+      "status": "implemented",
+      "file": "reference/functions/qte.md",
+      "summary": "Timed choice QTE: pick one of the options before the duration expires.",
+      "signature": "qte_choice(options, duration, fail)",
+      "keywords": [
+        "timed choice",
+        "pick fast"
+      ],
+      "related": [
+        "fn:qte_prompt",
+        "tag:timer"
+      ]
+    },
+    {
+      "id": "fn:dialogue_text",
+      "kind": "function",
+      "name": "dialogue_text(prompt)",
+      "status": "implemented",
+      "file": "reference/functions/dialogue_text.md",
+      "summary": "Ask the player for one line of free text mid-flow; returns what they typed.",
+      "signature": "dialogue_text(prompt)",
+      "keywords": [
+        "prompt for text",
+        "ask a question inline",
+        "get typed answer"
+      ],
+      "related": [
+        "tag:input_var",
+        "tag:input"
+      ]
+    },
+    {
+      "id": "fn:media_next",
+      "kind": "function",
+      "name": "media_next()",
+      "status": "implemented",
+      "file": "reference/functions/media-cycle.md",
+      "summary": "Advance the media playlist to the next file (function form of # media_next:).",
+      "signature": "media_next()",
+      "keywords": [
+        "next picture from logic",
+        "advance the slideshow"
+      ],
+      "related": [
+        "tag:media_next"
+      ]
+    },
+    {
+      "id": "fn:media_prev",
+      "kind": "function",
+      "name": "media_prev()",
+      "status": "implemented",
+      "file": "reference/functions/media-cycle.md",
+      "summary": "Step the media playlist back one file.",
+      "signature": "media_prev()",
+      "keywords": [
+        "previous picture from logic",
+        "step the slideshow back"
+      ],
+      "related": [
+        "tag:media_prev"
+      ]
+    },
+    {
+      "id": "fn:media_random",
+      "kind": "function",
+      "name": "media_random()",
+      "status": "implemented",
+      "file": "reference/functions/media-cycle.md",
+      "summary": "Jump to a random playlist file (avoids an immediate repeat).",
+      "signature": "media_random()",
+      "keywords": [
+        "random picture from logic",
+        "shuffle the slideshow"
+      ],
+      "related": [
+        "tag:media_random"
+      ]
+    },
+    {
+      "id": "fn:screen_shake",
+      "kind": "function",
+      "name": "screen_shake(intensity, duration_ms)",
+      "status": "implemented",
+      "file": "reference/functions/screen-effects.md",
+      "summary": "Shake the screen (impact/explosion feedback).",
+      "signature": "screen_shake(intensity, duration_ms)",
+      "keywords": [
+        "screen shake effect",
+        "impact feedback"
+      ],
+      "related": [
+        "fn:screen_flash"
+      ]
+    },
+    {
+      "id": "fn:screen_flash",
+      "kind": "function",
+      "name": "screen_flash(color, duration_ms)",
+      "status": "implemented",
+      "file": "reference/functions/screen-effects.md",
+      "summary": "Flash the screen a color (damage/lightning feedback).",
+      "signature": "screen_flash(color, duration_ms)",
+      "keywords": [
+        "screen flash effect",
+        "damage flash"
+      ],
+      "related": [
+        "fn:screen_shake"
+      ]
+    },
+    {
+      "id": "var:last_media_path",
+      "kind": "var",
+      "name": "last_media_path",
+      "status": "implemented",
+      "file": "reference/variables/result-vars.md",
+      "summary": "Folder-relative path of the last shown media.",
+      "keywords": [
+        "which image is showing",
+        "current media path"
+      ],
+      "related": [
+        "tag:media"
+      ]
+    },
+    {
+      "id": "var:last_media_filename",
+      "kind": "var",
+      "name": "last_media_filename",
+      "status": "implemented",
+      "file": "reference/variables/result-vars.md",
+      "summary": "Filename of the last shown media.",
+      "keywords": [
+        "current image filename",
+        "name of shown picture"
+      ],
+      "related": [
+        "tag:media"
+      ]
+    },
+    {
+      "id": "var:last_media_description",
+      "kind": "var",
+      "name": "last_media_description",
+      "status": "implemented",
+      "file": "reference/variables/result-vars.md",
+      "summary": "Sidecar description of the last shown media.",
+      "keywords": [
+        "current image description",
+        "what the picture shows"
+      ],
+      "related": [
+        "tag:media"
+      ]
+    },
+    {
+      "id": "var:last_media_confidence",
+      "kind": "var",
+      "name": "last_media_confidence",
+      "status": "implemented",
+      "file": "reference/variables/result-vars.md",
+      "summary": "Match confidence of the last media resolution.",
+      "keywords": [
+        "image match confidence",
+        "how good was the match"
+      ],
+      "related": [
+        "tag:media_threshold"
+      ]
+    },
+    {
+      "id": "var:last_media_was_generated",
+      "kind": "var",
+      "name": "last_media_was_generated",
+      "status": "implemented",
+      "file": "reference/variables/result-vars.md",
+      "summary": "Whether the last media came from generation (always false today).",
+      "keywords": [
+        "was image generated",
+        "generated media flag"
+      ],
+      "related": [
+        "tag:media"
+      ]
+    },
+    {
+      "id": "var:last_media_candidates",
+      "kind": "var",
+      "name": "last_media_candidates",
+      "status": "implemented",
+      "file": "reference/variables/result-vars.md",
+      "summary": "Candidate list of the last media search.",
+      "keywords": [
+        "image search candidates",
+        "what else matched"
+      ],
+      "related": [
+        "tag:media"
+      ]
+    },
+    {
+      "id": "var:last_media_reasoning",
+      "kind": "var",
+      "name": "last_media_reasoning",
+      "status": "implemented",
+      "file": "reference/variables/result-vars.md",
+      "summary": "Picker reasoning for the last media choice.",
+      "keywords": [
+        "why this image",
+        "media pick reasoning"
+      ],
+      "related": [
+        "tag:media"
+      ]
+    },
+    {
+      "id": "var:last_media_source",
+      "kind": "var",
+      "name": "last_media_source",
+      "status": "implemented",
+      "file": "reference/variables/result-vars.md",
+      "summary": "Resolution source of the last media (search/exact/none).",
+      "keywords": [
+        "how image was picked",
+        "media resolution source"
+      ],
+      "related": [
+        "tag:media"
+      ]
+    },
+    {
+      "id": "var:last_media_score_source",
+      "kind": "var",
+      "name": "last_media_score_source",
+      "status": "implemented",
+      "file": "reference/variables/result-vars.md",
+      "summary": "Scoring backend of the last media pick.",
+      "keywords": [
+        "image scoring backend",
+        "clip or llm pick"
+      ],
+      "related": [
+        "tag:media"
+      ]
+    },
+    {
+      "id": "var:media_playlist_index",
+      "kind": "var",
+      "name": "media_playlist_index",
+      "status": "implemented",
+      "file": "reference/variables/result-vars.md",
+      "summary": "1-based position in the active media playlist.",
+      "keywords": [
+        "playlist position",
+        "which slide number"
+      ],
+      "related": [
+        "tag:media_next"
+      ]
+    },
+    {
+      "id": "var:media_playlist_count",
+      "kind": "var",
+      "name": "media_playlist_count",
+      "status": "implemented",
+      "file": "reference/variables/result-vars.md",
+      "summary": "File count of the active media playlist.",
+      "keywords": [
+        "playlist size",
+        "how many slides"
+      ],
+      "related": [
+        "tag:media_next"
+      ]
+    },
+    {
+      "id": "var:qte_success",
+      "kind": "var",
+      "name": "qte_success",
+      "status": "implemented",
+      "file": "reference/variables/result-vars.md",
+      "summary": "Whether the last QTE succeeded.",
+      "keywords": [
+        "did the qte succeed",
+        "qte pass or fail"
+      ],
+      "related": [
+        "fn:qte_prompt"
+      ]
+    },
+    {
+      "id": "var:qte_result",
+      "kind": "var",
+      "name": "qte_result",
+      "status": "implemented",
+      "file": "reference/variables/result-vars.md",
+      "summary": "Outcome detail string of the last QTE.",
+      "keywords": [
+        "qte outcome detail",
+        "qte result string"
+      ],
+      "related": [
+        "fn:qte_prompt"
+      ]
+    },
+    {
+      "id": "var:qte_attempts_used",
+      "kind": "var",
+      "name": "qte_attempts_used",
+      "status": "implemented",
+      "file": "reference/variables/result-vars.md",
+      "summary": "Attempts consumed by the last QTE.",
+      "keywords": [
+        "qte attempts used",
+        "tries it took"
+      ],
+      "related": [
+        "tag:qte_attempts"
+      ]
+    },
+    {
+      "id": "var:qte_presses",
+      "kind": "var",
+      "name": "qte_presses",
+      "status": "implemented",
+      "file": "reference/variables/result-vars.md",
+      "summary": "Press count reached in the last mash QTE.",
+      "keywords": [
+        "mash press count",
+        "how many presses"
+      ],
+      "related": [
+        "fn:qte_mash"
+      ]
+    },
+    {
+      "id": "var:last_score_change",
+      "kind": "var",
+      "name": "last_score_change",
+      "status": "implemented",
+      "file": "reference/variables/result-vars.md",
+      "summary": "Points applied by the most recent scoring pass.",
+      "keywords": [
+        "points just gained",
+        "last score delta"
+      ],
+      "related": [
+        "tag:llm_scoring"
+      ]
+    },
+    {
+      "id": "var:total_score",
+      "kind": "var",
+      "name": "total_score",
+      "status": "implemented",
+      "file": "reference/variables/result-vars.md",
+      "summary": "Running score total across scoring passes.",
+      "keywords": [
+        "current total points",
+        "running score"
+      ],
+      "related": [
+        "tag:llm_scoring"
+      ]
+    },
+    {
+      "id": "var:_player_name",
+      "kind": "var",
+      "name": "_player_name",
+      "status": "implemented",
+      "file": "reference/variables/_player_name.md",
+      "summary": "Story-cast player name — overrides the settings sheet for this story.",
+      "keywords": [
+        "set the player's name",
+        "cast the player as a character",
+        "use captured name"
+      ],
+      "related": [
+        "tag:input_var",
+        "var:_player_known",
+        "concept:player-identity",
+        "recipe:capture-player-name"
+      ]
+    },
+    {
+      "id": "var:_player_pronouns",
+      "kind": "var",
+      "name": "_player_pronouns",
+      "status": "implemented",
+      "file": "reference/variables/_player_pronouns.md",
+      "summary": "Story-cast player pronouns — overrides the settings sheet for this story, for characters and for {player.she}-style keys in story text.",
+      "keywords": [
+        "set player pronouns",
+        "how characters refer to the player",
+        "player pronouns in narration"
+      ],
+      "related": [
+        "var:_player_name",
+        "concept:player-identity",
+        "concept:names-and-pronouns"
+      ]
+    },
+    {
+      "id": "var:_player_persona",
+      "kind": "var",
+      "name": "_player_persona",
+      "status": "implemented",
+      "file": "reference/variables/_player_persona.md",
+      "summary": "Story-cast player persona/backstory — overrides the settings sheet for this story.",
+      "keywords": [
+        "player backstory",
+        "who the player is in this story"
+      ],
+      "related": [
+        "var:_player_name",
+        "concept:player-identity"
+      ]
+    },
+    {
+      "id": "var:_player_known",
+      "kind": "var",
+      "name": "_player_known",
+      "status": "implemented",
+      "file": "reference/variables/_player_known.md",
+      "summary": "Comma slot-list (or `all`) re-granting sheet knowledge over a denial.",
+      "keywords": [
+        "character knows the player's name",
+        "re-grant identity"
+      ],
+      "related": [
+        "var:_player_unknown",
+        "concept:player-identity"
+      ]
+    },
+    {
+      "id": "var:_player_unknown",
+      "kind": "var",
+      "name": "_player_unknown",
+      "status": "implemented",
+      "file": "reference/variables/_player_unknown.md",
+      "summary": "Comma slot-list (or `all`) denying the settings sheet — those characters start nameless and learn names in-world.",
+      "keywords": [
+        "characters don't know who the player is",
+        "stranger meeting",
+        "hide the player's identity"
+      ],
+      "related": [
+        "var:_player_known",
+        "concept:player-identity",
+        "recipe:hide-player-identity"
+      ]
+    },
+    {
+      "id": "block:characters",
+      "kind": "block",
+      "name": "/* CHARACTERS: */",
+      "status": "implemented",
+      "file": "reference/blocks/characters.md",
+      "summary": "Declare the story's character slots (the only way to cast characters).",
+      "keywords": [
+        "declare characters",
+        "character slots",
+        "cast of the story",
+        "recommended cast",
+        "player picks the character",
+        "secret character",
+        "slot needs an outfit",
+        "requires staged outfit"
+      ],
+      "related": [
+        "tag:speaker",
+        "tag:room",
+        "concept:dialogue-scenes",
+        "concept:slots-vs-characters",
+        "diag:bad-character-slot",
+        "diag:slot-requirement-undeclared"
+      ]
+    },
+    {
+      "id": "block:styles",
+      "kind": "block",
+      "name": "/* STYLES: */",
+      "status": "implemented",
+      "file": "reference/blocks/styles.md",
+      "summary": "Declare custom inline text styles (@name@…@@) beyond the built-in voices.",
+      "keywords": [
+        "custom text style",
+        "colored text",
+        "bold shouting style"
+      ],
+      "related": [
+        "concept:dialogue-scenes"
+      ]
+    },
+    {
+      "id": "block:themes",
+      "kind": "block",
+      "name": "/* THEMES: */",
+      "status": "implemented",
+      "file": "reference/blocks/themes.md",
+      "summary": "Declare named UI themes the story switches with # theme:.",
+      "keywords": [
+        "declare ui themes",
+        "story color scheme"
+      ],
+      "related": [
+        "tag:theme"
+      ]
+    },
+    {
+      "id": "block:wheels",
+      "kind": "block",
+      "name": "/* WHEELS: */",
+      "status": "implemented",
+      "file": "reference/blocks/wheels.md",
+      "summary": "Declare word-wheel presets the story switches with # wheel:.",
+      "keywords": [
+        "declare wheel presets",
+        "custom dialogue wheel layout"
+      ],
+      "related": [
+        "tag:wheel"
+      ]
+    },
+    {
+      "id": "concept:slots-vs-characters",
+      "kind": "concept",
+      "name": "Story slots vs. library characters",
+      "status": "implemented",
+      "file": "reference/concepts/slots-vs-characters.md",
+      "summary": "Slots are roles a story declares; library characters are permanent people (own TOML, stats, memory) the player binds into them.",
+      "keywords": [
+        "difference between slot and character",
+        "cast a character into a role",
+        "swap characters between stories",
+        "who plays the role"
+      ],
+      "related": [
+        "block:characters",
+        "concept:character-files",
+        "concept:persistence"
+      ]
+    },
+    {
+      "id": "concept:character-files",
+      "kind": "concept",
+      "name": "Creating a character file",
+      "status": "implemented",
+      "file": "reference/characters/character-files.md",
+      "summary": "The character TOML spelled out: folder layout, required/recommended fields, relationship ladders, forward compatibility.",
+      "keywords": [
+        "create a character",
+        "make a new character file",
+        "character toml format",
+        "character personality and voice",
+        "add my own character"
+      ],
+      "related": [
+        "concept:slots-vs-characters",
+        "concept:character-outfits",
+        "tag:stat"
+      ]
+    },
+    {
+      "id": "concept:character-outfits",
+      "kind": "concept",
+      "name": "Defining outfits in the character file",
+      "status": "implemented",
+      "file": "reference/characters/outfits.md",
+      "summary": "Outfit tables, image folders, numbered series stages, and transition footage — the character side of the outfit system.",
+      "keywords": [
+        "define character outfits",
+        "outfit image folders",
+        "disguise stages",
+        "outfit series in toml",
+        "transition footage"
+      ],
+      "related": [
+        "concept:character-files",
+        "tag:outfit",
+        "tag:outfit_request"
+      ]
+    },
+    {
+      "id": "concept:media-selection",
+      "kind": "concept",
+      "name": "How an image gets picked — and how to keep it fast",
+      "status": "implemented",
+      "file": "reference/concepts/media-selection.md",
+      "summary": "The cost ladder (exact file < cycling < shot < semantic search), the search-once-then-cycle pattern, and outfits as the zero-cost way to switch the image pool.",
+      "keywords": [
+        "image selection is slow",
+        "cycle images without searching",
+        "slideshow from a folder",
+        "search once per scene",
+        "how images are chosen",
+        "media search tester",
+        "why did it pick this image"
+      ],
+      "related": [
+        "tag:media",
+        "tag:media_next",
+        "fn:media_video",
+        "tag:shot",
+        "tag:outfit",
+        "recipe:right-image-for-the-moment"
+      ]
+    },
+    {
+      "id": "concept:relationship-stats",
+      "kind": "concept",
+      "name": "Relationship stats — how characters change over time",
+      "status": "implemented",
+      "file": "reference/concepts/relationship-stats.md",
+      "summary": "The Know/Feel/Do model: familiar auto-counts meetings, standing/willing move with treatment, ladders turn the numbers into behavior, and stories branch on them.",
+      "keywords": [
+        "standing and willing",
+        "character changes over time",
+        "betrayal consequences",
+        "earn a character's trust",
+        "character reacts differently",
+        "how many times met"
+      ],
+      "related": [
+        "tag:stat",
+        "tag:llm_scoring",
+        "concept:character-files",
+        "concept:persistence",
+        "recipe:custom-stats"
+      ]
+    },
+    {
+      "id": "concept:memory-system",
+      "kind": "concept",
+      "name": "The memory system",
+      "status": "implemented",
+      "file": "reference/concepts/memory-system.md",
+      "summary": "How characters remember: witness-scoped stores, salient events, recall channels, scopes.",
+      "keywords": [
+        "how memory works",
+        "characters remember across sessions",
+        "witness isolation",
+        "what characters know",
+        "which lines are remembered",
+        "quoted line remembered",
+        "monologue remembered"
+      ],
+      "related": [
+        "tag:memory_event",
+        "tag:memory_recall",
+        "tag:no_memory",
+        "tag:room"
+      ]
+    },
+    {
+      "id": "concept:player-identity",
+      "kind": "concept",
+      "name": "Player identity",
+      "status": "implemented",
+      "file": "reference/concepts/player-identity.md",
+      "summary": "Who characters think the player is: sheet, story VARs, learned names, denial.",
+      "keywords": [
+        "does the character know my name",
+        "player identity resolution",
+        "anonymous player",
+        "character sheet"
+      ],
+      "related": [
+        "var:_player_name",
+        "var:_player_unknown",
+        "tag:input_var"
+      ]
+    },
+    {
+      "id": "concept:names-and-pronouns",
+      "kind": "concept",
+      "name": "Names and pronouns in story text",
+      "status": "implemented",
+      "file": "reference/concepts/names-and-pronouns.md",
+      "summary": "{vendor.first_name}, {vendor.she}, {vendor.her}, {player.them}: narration that reads right for whoever is cast — any pronoun the author pictures becomes the cast character's word.",
+      "keywords": [
+        "character pronouns in story text",
+        "he or she in narration",
+        "first name",
+        "last name",
+        "non-binary character",
+        "they them",
+        "neopronouns",
+        "recast a character",
+        "player pronouns in text"
+      ],
+      "related": [
+        "concept:character-files",
+        "concept:player-identity",
+        "var:_player_pronouns",
+        "block:characters",
+        "diag:slot-word-verb-after-pronoun",
+        "diag:slot-word-unknown-owner"
+      ]
+    },
+    {
+      "id": "concept:persistence",
+      "kind": "concept",
+      "name": "What persists between sessions",
+      "status": "implemented",
+      "file": "reference/concepts/persistence.md",
+      "summary": "Character stats, memory, and STORY_STAT survive; everything else resets.",
+      "keywords": [
+        "what survives between sessions",
+        "save data",
+        "persistent variables",
+        "story stat counters"
+      ],
+      "related": [
+        "tag:stat",
+        "concept:memory-system"
+      ]
+    },
+    {
+      "id": "concept:lifecycle",
+      "kind": "concept",
+      "name": "Tag lifecycle",
+      "status": "implemented",
+      "file": "reference/lifecycle.md",
+      "summary": "Sticky tags persist within a knot; per-beat tags fire once and clear.",
+      "keywords": [
+        "sticky vs per-beat tags",
+        "when tags clear",
+        "tag lasts how long"
+      ],
+      "related": [
+        "concept:grammar"
+      ]
+    },
+    {
+      "id": "concept:grammar",
+      "kind": "concept",
+      "name": "Tag value grammar",
+      "status": "implemented",
+      "file": "reference/grammar.md",
+      "summary": "$var$ expansion, {var} in text, durations, deltas, and where the pipe is allowed.",
+      "keywords": [
+        "tag value syntax",
+        "variable expansion in tags",
+        "duration format",
+        "dollar sign variables"
+      ],
+      "related": [
+        "concept:lifecycle",
+        "diag:duration-suffix"
+      ]
+    },
+    {
+      "id": "concept:dialogue-scenes",
+      "kind": "concept",
+      "name": "Scenes, beats, and conversations",
+      "status": "implemented",
+      "file": "reference/concepts/dialogue-scenes.md",
+      "summary": "Scene = knot, beats = stitches; how generated dialogue flows and stops.",
+      "keywords": [
+        "how scenes work",
+        "knots and beats",
+        "structure a conversation scene",
+        "scene basics"
+      ],
+      "related": [
+        "tag:beat",
+        "tag:speaker",
+        "tag:max_exchanges",
+        "recipe:first-conversation-scene"
+      ]
+    },
+    {
+      "id": "concept:multi-file-stories",
+      "kind": "concept",
+      "name": "Splitting a story into several files (INCLUDE)",
+      "status": "implemented",
+      "file": "reference/concepts/multi-file-stories.md",
+      "summary": "The main file INCLUDEs other .ink files from its own folder; what goes in which file, the path rules, and how to check a multi-file story.",
+      "keywords": [
+        "INCLUDE",
+        "split a story into several files",
+        "chapters in separate files",
+        "more than one ink file",
+        "include another file",
+        "shared functions file",
+        "long story"
+      ],
+      "related": [
+        "diag:include-path",
+        "diag:include-placement",
+        "diag:include-not-found",
+        "diag:include-outside-story",
+        "diag:include-file-content",
+        "diag:ink-file-not-included",
+        "block:characters"
+      ]
+    },
+    {
+      "id": "concept:hud-buttons",
+      "kind": "concept",
+      "name": "HUD buttons: how an action knot ends",
+      "status": "implemented",
+      "file": "reference/concepts/hud-buttons.md",
+      "summary": "What a HUD press does, why an action knot ends with -> DONE, and how a button moves the player out of a loop (hud_route or a direct -> knot button).",
+      "keywords": [
+        "stuck in a loop",
+        "hud button does nothing",
+        "leave a loop from a button",
+        "-> DONE",
+        "how an action knot ends",
+        "button moves the story",
+        "-> DONE vs -> END"
+      ],
+      "related": [
+        "tag:hud_action",
+        "fn:hud_route",
+        "tag:hud_clear",
+        "tag:hud_output"
+      ]
+    },
+    {
+      "id": "concept:showcase-sample",
+      "kind": "concept",
+      "name": "The showcase sample, file by file",
+      "status": "implemented",
+      "file": "samples/showcase.md",
+      "summary": "Which file of the showcase sample story demonstrates which feature, so you open one file instead of the whole story.",
+      "keywords": [
+        "example of a feature",
+        "working example",
+        "sample story",
+        "showcase",
+        "which file shows",
+        "see a timer example",
+        "see a QTE example",
+        "see a media example",
+        "see a monologue example"
+      ],
+      "related": [
+        "concept:multi-file-stories"
+      ]
+    },
+    {
+      "id": "fn:audio_music",
+      "kind": "function",
+      "name": "audio_music(file, fade_in, loop)",
+      "status": "reserved",
+      "file": "reference/reserved.md",
+      "summary": "Reserved for a future release — do not use.",
+      "signature": "audio_music(file, fade_in, loop)"
+    },
+    {
+      "id": "fn:audio_sfx",
+      "kind": "function",
+      "name": "audio_sfx(file)",
+      "status": "reserved",
+      "file": "reference/reserved.md",
+      "summary": "Reserved for a future release — do not use.",
+      "signature": "audio_sfx(file)"
+    },
+    {
+      "id": "fn:audio_fade_out",
+      "kind": "function",
+      "name": "audio_fade_out(bus, duration)",
+      "status": "reserved",
+      "file": "reference/reserved.md",
+      "summary": "Reserved for a future release — do not use.",
+      "signature": "audio_fade_out(bus, duration)"
+    },
+    {
+      "id": "fn:audio_stop",
+      "kind": "function",
+      "name": "audio_stop(bus)",
+      "status": "reserved",
+      "file": "reference/reserved.md",
+      "summary": "Reserved for a future release — do not use.",
+      "signature": "audio_stop(bus)"
+    },
+    {
+      "id": "fn:audio_crossfade",
+      "kind": "function",
+      "name": "audio_crossfade(file, duration)",
+      "status": "reserved",
+      "file": "reference/reserved.md",
+      "summary": "Reserved for a future release — do not use.",
+      "signature": "audio_crossfade(file, duration)"
+    },
+    {
+      "id": "fn:audio_effect",
+      "kind": "function",
+      "name": "audio_effect(bus, preset)",
+      "status": "reserved",
+      "file": "reference/reserved.md",
+      "summary": "Reserved for a future release — do not use.",
+      "signature": "audio_effect(bus, preset)"
+    },
+    {
+      "id": "fn:audio_clear_effect",
+      "kind": "function",
+      "name": "audio_clear_effect(bus)",
+      "status": "reserved",
+      "file": "reference/reserved.md",
+      "summary": "Reserved for a future release — do not use.",
+      "signature": "audio_clear_effect(bus)"
+    },
+    {
+      "id": "fn:wait_for_input",
+      "kind": "function",
+      "name": "wait_for_input(buttons)",
+      "status": "reserved",
+      "file": "reference/reserved.md",
+      "summary": "Reserved for a future release — do not use.",
+      "signature": "wait_for_input(buttons)"
+    },
+    {
+      "id": "fn:haptic",
+      "kind": "function",
+      "name": "haptic(intensity)",
+      "status": "reserved",
+      "file": "reference/reserved.md",
+      "summary": "Reserved for a future release — do not use.",
+      "signature": "haptic(intensity)"
+    },
+    {
+      "id": "fn:region",
+      "kind": "function",
+      "name": "region(name)",
+      "status": "reserved",
+      "file": "reference/reserved.md",
+      "summary": "Reserved for a future release — do not use.",
+      "signature": "region(name)"
+    },
+    {
+      "id": "fn:region_pos",
+      "kind": "function",
+      "name": "region_pos(name, x, y, w, h)",
+      "status": "reserved",
+      "file": "reference/reserved.md",
+      "summary": "Reserved for a future release — do not use.",
+      "signature": "region_pos(name, x, y, w, h)"
+    },
+    {
+      "id": "fn:input_speech",
+      "kind": "function",
+      "name": "input_speech(prompt)",
+      "status": "reserved",
+      "file": "reference/reserved.md",
+      "summary": "Reserved for a future release — do not use.",
+      "signature": "input_speech(prompt)"
+    },
+    {
+      "id": "fn:media_generate",
+      "kind": "function",
+      "name": "media_generate(prompt)",
+      "status": "reserved",
+      "file": "reference/reserved.md",
+      "summary": "Reserved for a future release — do not use.",
+      "signature": "media_generate(prompt)"
+    },
+    {
+      "id": "fn:media_generate_cancel",
+      "kind": "function",
+      "name": "media_generate_cancel()",
+      "status": "reserved",
+      "file": "reference/reserved.md",
+      "summary": "Reserved for a future release — do not use.",
+      "signature": "media_generate_cancel()"
+    },
+    {
+      "id": "fn:screen_fade",
+      "kind": "function",
+      "name": "screen_fade(color, duration)",
+      "status": "reserved",
+      "file": "reference/reserved.md",
+      "summary": "Reserved for a future release — do not use.",
+      "signature": "screen_fade(color, duration)"
+    },
+    {
+      "id": "fn:screen_fade_in",
+      "kind": "function",
+      "name": "screen_fade_in(duration)",
+      "status": "reserved",
+      "file": "reference/reserved.md",
+      "summary": "Reserved for a future release — do not use.",
+      "signature": "screen_fade_in(duration)"
+    },
+    {
+      "id": "fn:dialogue_wheel",
+      "kind": "function",
+      "name": "dialogue_wheel()",
+      "status": "reserved",
+      "file": "reference/reserved.md",
+      "summary": "Reserved for a future release — do not use.",
+      "signature": "dialogue_wheel()"
+    },
+    {
+      "id": "diag:unknown-tag",
+      "kind": "diagnostic",
+      "name": "unknown-tag",
+      "status": "implemented",
+      "file": "diagnostics/unknown-tag.md",
+      "summary": "Tag is not part of the Agentic Ink surface."
+    },
+    {
+      "id": "diag:reserved-tag",
+      "kind": "diagnostic",
+      "name": "reserved-tag",
+      "status": "implemented",
+      "file": "diagnostics/reserved-tag.md",
+      "summary": "Tag name is reserved for a future release and does nothing today."
+    },
+    {
+      "id": "diag:reserved-block-name",
+      "kind": "diagnostic",
+      "name": "reserved-block-name",
+      "status": "implemented",
+      "file": "diagnostics/reserved-block-name.md",
+      "summary": "Block comment header in capitals is not a block this version reads."
+    },
+    {
+      "id": "diag:reserved-enum-value",
+      "kind": "diagnostic",
+      "name": "reserved-enum-value",
+      "status": "implemented",
+      "file": "diagnostics/reserved-enum-value.md",
+      "summary": "Enum value name is reserved but its behavior is not built."
+    },
+    {
+      "id": "diag:bad-enum-value",
+      "kind": "diagnostic",
+      "name": "bad-enum-value",
+      "status": "implemented",
+      "file": "diagnostics/bad-enum-value.md",
+      "summary": "Value is not in the tag's allowed set."
+    },
+    {
+      "id": "diag:duration-suffix",
+      "kind": "diagnostic",
+      "name": "duration-suffix",
+      "status": "implemented",
+      "file": "diagnostics/duration-suffix.md",
+      "summary": "Durations take a preset name or bare seconds — unit suffixes are illegal."
+    },
+    {
+      "id": "diag:bad-number",
+      "kind": "diagnostic",
+      "name": "bad-number",
+      "status": "implemented",
+      "file": "diagnostics/bad-number.md",
+      "summary": "Value is not a valid number for this tag (or is out of range)."
+    },
+    {
+      "id": "diag:bad-boolean",
+      "kind": "diagnostic",
+      "name": "bad-boolean",
+      "status": "implemented",
+      "file": "diagnostics/bad-boolean.md",
+      "summary": "Value must be true or false (or the bare tag for true)."
+    },
+    {
+      "id": "diag:bad-divert",
+      "kind": "diagnostic",
+      "name": "bad-divert",
+      "status": "implemented",
+      "file": "diagnostics/bad-divert.md",
+      "summary": "Value must be a divert of the form `-> knot_name`."
+    },
+    {
+      "id": "diag:delta-expr-reserved",
+      "kind": "diagnostic",
+      "name": "delta-expr-reserved",
+      "status": "implemented",
+      "file": "diagnostics/delta-expr-reserved.md",
+      "summary": "Invalid delta expression."
+    },
+    {
+      "id": "diag:reserved-var-prefix",
+      "kind": "diagnostic",
+      "name": "reserved-var-prefix",
+      "status": "implemented",
+      "file": "diagnostics/reserved-var-prefix.md",
+      "summary": "VAR name starts with a framework-reserved prefix."
+    },
+    {
+      "id": "diag:reserved-identifier",
+      "kind": "diagnostic",
+      "name": "reserved-identifier",
+      "status": "implemented",
+      "file": "diagnostics/reserved-identifier.md",
+      "summary": "Identifier is reserved for the game-primitives layer."
+    },
+    {
+      "id": "diag:reserved-external",
+      "kind": "diagnostic",
+      "name": "reserved-external",
+      "status": "implemented",
+      "file": "diagnostics/reserved-external.md",
+      "summary": "EXTERNAL declaration collides with a framework or reserved function."
+    },
+    {
+      "id": "diag:reserved-function-prefix",
+      "kind": "diagnostic",
+      "name": "reserved-function-prefix",
+      "status": "implemented",
+      "file": "diagnostics/reserved-function-prefix.md",
+      "summary": "Your function (or EXTERNAL) uses a framework function-family prefix."
+    },
+    {
+      "id": "diag:bad-path",
+      "kind": "diagnostic",
+      "name": "bad-path",
+      "status": "implemented",
+      "file": "diagnostics/bad-path.md",
+      "summary": "# media_from: must be story-relative — absolute paths and URL schemes are rejected."
+    },
+    {
+      "id": "diag:unsupported-media-format",
+      "kind": "diagnostic",
+      "name": "unsupported-media-format",
+      "status": "implemented",
+      "file": "diagnostics/unsupported-media-format.md",
+      "summary": "File extension is not a supported image or video format."
+    },
+    {
+      "id": "diag:bad-media-effect",
+      "kind": "diagnostic",
+      "name": "bad-media-effect",
+      "status": "implemented",
+      "file": "diagnostics/bad-media-effect.md",
+      "summary": "# media_effect: names an effect the player does not know, or a strength it cannot read."
+    },
+    {
+      "id": "diag:media-video-not-video",
+      "kind": "diagnostic",
+      "name": "media-video-not-video",
+      "status": "implemented",
+      "file": "diagnostics/media-video-not-video.md",
+      "summary": "~ media_video() was given an image file, or a # media_type: other than video."
+    },
+    {
+      "id": "diag:pause-looks-like-ms",
+      "kind": "diagnostic",
+      "name": "pause-looks-like-ms",
+      "status": "implemented",
+      "file": "diagnostics/pause-looks-like-ms.md",
+      "summary": "~ pacing_pause() was given a number over 60 — it takes seconds, not milliseconds."
+    },
+    {
+      "id": "diag:once-only-choice-loop",
+      "kind": "diagnostic",
+      "name": "once-only-choice-loop",
+      "status": "implemented",
+      "file": "diagnostics/once-only-choice-loop.md",
+      "summary": "A revisitable knot's choices are all once-only `*` — a return visit runs dry and ends the story."
+    },
+    {
+      "id": "diag:transition-knot-exit",
+      "kind": "diagnostic",
+      "name": "transition-knot-exit",
+      "status": "implemented",
+      "file": "diagnostics/transition-knot-exit.md",
+      "summary": "An outfit-transition knot must end with a plain unconditional `-> knot` line."
+    },
+    {
+      "id": "diag:transition-knot-logic",
+      "kind": "diagnostic",
+      "name": "transition-knot-logic",
+      "status": "implemented",
+      "file": "diagnostics/transition-knot-logic.md",
+      "summary": "Logic inside a transition knot diverges between play and skip."
+    },
+    {
+      "id": "diag:transition-knot-empty",
+      "kind": "diagnostic",
+      "name": "transition-knot-empty",
+      "status": "implemented",
+      "file": "diagnostics/transition-knot-empty.md",
+      "summary": "A transition knot has no playable content."
+    },
+    {
+      "id": "diag:undeclared-theme",
+      "kind": "diagnostic",
+      "name": "undeclared-theme",
+      "status": "implemented",
+      "file": "diagnostics/undeclared-theme.md",
+      "summary": "# theme: names a theme with no /* THEMES: */ declaration."
+    },
+    {
+      "id": "diag:bad-theme-value",
+      "kind": "diagnostic",
+      "name": "bad-theme-value",
+      "status": "implemented",
+      "file": "diagnostics/bad-theme-value.md",
+      "summary": "A THEMES block property or value is invalid."
+    },
+    {
+      "id": "diag:undeclared-wheel",
+      "kind": "diagnostic",
+      "name": "undeclared-wheel",
+      "status": "implemented",
+      "file": "diagnostics/undeclared-wheel.md",
+      "summary": "# wheel: names a preset with no /* WHEELS: */ declaration."
+    },
+    {
+      "id": "diag:bad-wheel-value",
+      "kind": "diagnostic",
+      "name": "bad-wheel-value",
+      "status": "implemented",
+      "file": "diagnostics/bad-wheel-value.md",
+      "summary": "A WHEELS block line or property is invalid."
+    },
+    {
+      "id": "diag:wheel-slot-misplaced",
+      "kind": "diagnostic",
+      "name": "wheel-slot-misplaced",
+      "status": "implemented",
+      "file": "diagnostics/wheel-slot-misplaced.md",
+      "summary": "# wheel_slot: only works on a choice line, inside the bracket or on bare choice text."
+    },
+    {
+      "id": "diag:timer-settings-without-timer",
+      "kind": "diagnostic",
+      "name": "timer-settings-without-timer",
+      "status": "implemented",
+      "file": "diagnostics/timer-settings-without-timer.md",
+      "summary": "A timer option tag has no # timer: creating a timer in this knot."
+    },
+    {
+      "id": "diag:bad-timer-idle-value",
+      "kind": "diagnostic",
+      "name": "bad-timer-idle-value",
+      "status": "implemented",
+      "file": "diagnostics/bad-timer-idle-value.md",
+      "summary": "# timer_idle: needs `N -> stitch` with a positive duration."
+    },
+    {
+      "id": "diag:bad-knot-name",
+      "kind": "diagnostic",
+      "name": "bad-knot-name",
+      "status": "implemented",
+      "file": "diagnostics/bad-knot-name.md",
+      "summary": "Knot/stitch name starts with a digit (or is otherwise unusable)."
+    },
+    {
+      "id": "diag:decide-without-options",
+      "kind": "diagnostic",
+      "name": "decide-without-options",
+      "status": "implemented",
+      "file": "diagnostics/decide-without-options.md",
+      "summary": "# decide: and # option: only work as a pair in the same knot."
+    },
+    {
+      "id": "diag:decide-var-same-knot",
+      "kind": "diagnostic",
+      "name": "decide-var-same-knot",
+      "status": "implemented",
+      "file": "diagnostics/decide-var-same-knot.md",
+      "summary": "The decide result variable is read in the same knot that sets it — it still holds the previous value."
+    },
+    {
+      "id": "diag:mark-without-monologue",
+      "kind": "diagnostic",
+      "name": "mark-without-monologue",
+      "status": "implemented",
+      "file": "diagnostics/mark-without-monologue.md",
+      "summary": "# mark: lines only shape a monologue — this knot is a conversation."
+    },
+    {
+      "id": "diag:mark-bracket-syntax",
+      "kind": "diagnostic",
+      "name": "mark-bracket-syntax",
+      "status": "implemented",
+      "file": "diagnostics/mark-bracket-syntax.md",
+      "summary": "The trailing [...] on this mark is not a valid override block, so it stays in the text."
+    },
+    {
+      "id": "diag:monologue-plan-overflow",
+      "kind": "diagnostic",
+      "name": "monologue-plan-overflow",
+      "status": "implemented",
+      "file": "diagnostics/monologue-plan-overflow.md",
+      "summary": "The outline needs more statements than # max_statements: allows."
+    },
+    {
+      "id": "diag:bad-gap-value",
+      "kind": "diagnostic",
+      "name": "bad-gap-value",
+      "status": "implemented",
+      "file": "diagnostics/bad-gap-value.md",
+      "summary": "# gap: takes a duration preset or seconds as a plain number, optionally followed by `locked`."
+    },
+    {
+      "id": "diag:on-goal-without-goal",
+      "kind": "diagnostic",
+      "name": "on-goal-without-goal",
+      "status": "implemented",
+      "file": "diagnostics/on-goal-without-goal.md",
+      "summary": "# on_goal: needs a # goal: to judge against."
+    },
+    {
+      "id": "diag:monologue-divert-unknown-knot",
+      "kind": "diagnostic",
+      "name": "monologue-divert-unknown-knot",
+      "status": "implemented",
+      "file": "diagnostics/monologue-divert-unknown-knot.md",
+      "summary": "The exit divert names a knot that does not exist in this file."
+    },
+    {
+      "id": "diag:interrupt-handler-without-budget",
+      "kind": "diagnostic",
+      "name": "interrupt-handler-without-budget",
+      "status": "implemented",
+      "file": "diagnostics/interrupt-handler-without-budget.md",
+      "summary": "# on_interrupt: can never fire without a # max_interrupts: budget."
+    },
+    {
+      "id": "diag:interrupt-decide-without-options",
+      "kind": "diagnostic",
+      "name": "interrupt-decide-without-options",
+      "status": "implemented",
+      "file": "diagnostics/interrupt-decide-without-options.md",
+      "summary": "# on_interrupt: decide has nothing to classify against."
+    },
+    {
+      "id": "diag:outfit-request-without-unresolved",
+      "kind": "diagnostic",
+      "name": "outfit-request-without-unresolved",
+      "status": "implemented",
+      "file": "diagnostics/outfit-request-without-unresolved.md",
+      "summary": "# outfit_request: requires an # on_unresolved: clarification divert (and vice versa)."
+    },
+    {
+      "id": "diag:outfit-menu-var-same-knot",
+      "kind": "diagnostic",
+      "name": "outfit-menu-var-same-knot",
+      "status": "implemented",
+      "file": "diagnostics/outfit-menu-var-same-knot.md",
+      "summary": "The menu's <slot>_request_* VARs are read in the same knot that opens the menu — they still hold the previous pick."
+    },
+    {
+      "id": "diag:story-stat-bad-default",
+      "kind": "diagnostic",
+      "name": "story-stat-bad-default",
+      "status": "implemented",
+      "file": "diagnostics/story-stat-bad-default.md",
+      "summary": "STORY_STAT default must be a number (counter) or one complete quoted string (persistent text)."
+    },
+    {
+      "id": "diag:story-stat-text-arith",
+      "kind": "diagnostic",
+      "name": "story-stat-text-arith",
+      "status": "implemented",
+      "file": "diagnostics/story-stat-text-arith.md",
+      "summary": "A text STORY_STAT cannot be incremented."
+    },
+    {
+      "id": "diag:story-stat-hardcoded-text",
+      "kind": "diagnostic",
+      "name": "story-stat-hardcoded-text",
+      "status": "implemented",
+      "file": "diagnostics/story-stat-hardcoded-text.md",
+      "summary": "A built-in numeric counter was re-declared with a text default."
+    },
+    {
+      "id": "diag:checkpoint-empty-label",
+      "kind": "diagnostic",
+      "name": "checkpoint-empty-label",
+      "status": "implemented",
+      "file": "diagnostics/checkpoint-empty-label.md",
+      "summary": "# checkpoint: has no label — the slot name falls back to the internal knot name."
+    },
+    {
+      "id": "diag:checkpoint-duplicate-label",
+      "kind": "diagnostic",
+      "name": "checkpoint-duplicate-label",
+      "status": "implemented",
+      "file": "diagnostics/checkpoint-duplicate-label.md",
+      "summary": "Two checkpoint labels land in the same save slot — reaching either overwrites the other."
+    },
+    {
+      "id": "diag:checkpoint-in-death-knot",
+      "kind": "diagnostic",
+      "name": "checkpoint-in-death-knot",
+      "status": "implemented",
+      "file": "diagnostics/checkpoint-in-death-knot.md",
+      "summary": "# checkpoint: shares a knot with # death: — the checkpoint would capture the fatal beat and is skipped."
+    },
+    {
+      "id": "diag:death-missing-end",
+      "kind": "diagnostic",
+      "name": "death-missing-end",
+      "status": "implemented",
+      "file": "diagnostics/death-missing-end.md",
+      "summary": "The # death: knot never diverts to END — the death screen expects the story to end."
+    },
+    {
+      "id": "diag:death-hint-orphan",
+      "kind": "diagnostic",
+      "name": "death-hint-orphan",
+      "status": "implemented",
+      "file": "diagnostics/death-hint-orphan.md",
+      "summary": "# death_hint: has no # death: in its knot — the hint never renders."
+    },
+    {
+      "id": "diag:bad-character-slot",
+      "kind": "diagnostic",
+      "name": "bad-character-slot",
+      "status": "implemented",
+      "file": "diagnostics/bad-character-slot.md",
+      "summary": "A CHARACTERS-block line uses an unknown key or a value the key can't take — the line is ignored."
+    },
+    {
+      "id": "diag:slot-requirement-undeclared",
+      "kind": "diagnostic",
+      "name": "slot-requirement-undeclared",
+      "status": "implemented",
+      "file": "diagnostics/slot-requirement-undeclared.md",
+      "summary": "A slot is driven by outfit tags or VARs that need more than its `requires:` declares."
+    },
+    {
+      "id": "diag:outfit-hardcoded",
+      "kind": "diagnostic",
+      "name": "outfit-hardcoded",
+      "status": "implemented",
+      "file": "diagnostics/outfit-hardcoded.md",
+      "summary": "A player-cast slot's outfit VAR is compared to a literal name — one character's outfit data copied into the story."
+    },
+    {
+      "id": "diag:slot-word-unknown-owner",
+      "kind": "diagnostic",
+      "name": "slot-word-unknown-owner",
+      "status": "implemented",
+      "file": "diagnostics/slot-word-unknown-owner.md",
+      "summary": "`{guard.she}` names a slot the CHARACTERS block never declares — the line fails to compile."
+    },
+    {
+      "id": "diag:slot-word-verb-after-pronoun",
+      "kind": "diagnostic",
+      "name": "slot-word-verb-after-pronoun",
+      "status": "implemented",
+      "file": "diagnostics/slot-word-verb-after-pronoun.md",
+      "summary": "A pronoun key is followed by a verb that only fits she/he — a they/them character reads \"they is\" or \"they raises\"."
+    },
+    {
+      "id": "diag:conversation-pause-before-choices",
+      "kind": "diagnostic",
+      "name": "conversation-pause-before-choices",
+      "status": "implemented",
+      "file": "diagnostics/conversation-pause-before-choices.md",
+      "summary": "A `...` sits between a conversation beat and its choices."
+    },
+    {
+      "id": "diag:pause-beat-default-exchanges",
+      "kind": "diagnostic",
+      "name": "pause-beat-default-exchanges",
+      "status": "implemented",
+      "file": "diagnostics/pause-beat-default-exchanges.md",
+      "summary": "A beat followed by `...` has no # max_exchanges: — it is a 3-exchange conversation."
+    },
+    {
+      "id": "diag:infinite-conversation-no-exit",
+      "kind": "diagnostic",
+      "name": "infinite-conversation-no-exit",
+      "status": "implemented",
+      "file": "diagnostics/infinite-conversation-no-exit.md",
+      "summary": "`# max_exchanges: infinite` with no way out of the conversation."
+    },
+    {
+      "id": "diag:reply-decide-without-options",
+      "kind": "diagnostic",
+      "name": "reply-decide-without-options",
+      "status": "implemented",
+      "file": "diagnostics/reply-decide-without-options.md",
+      "summary": "# on_reply: decide has no goals to listen for."
+    },
+    {
+      "id": "diag:reply-goal-unknown-target",
+      "kind": "diagnostic",
+      "name": "reply-goal-unknown-target",
+      "status": "implemented",
+      "file": "diagnostics/reply-goal-unknown-target.md",
+      "summary": "A conversation goal points at a knot or stitch that does not exist."
+    },
+    {
+      "id": "diag:reply-decide-without-conversation",
+      "kind": "diagnostic",
+      "name": "reply-decide-without-conversation",
+      "status": "implemented",
+      "file": "diagnostics/reply-decide-without-conversation.md",
+      "summary": "# on_reply: decide is on a beat the player never answers."
+    },
+    {
+      "id": "diag:media-count-orphan",
+      "kind": "diagnostic",
+      "name": "media-count-orphan",
+      "status": "implemented",
+      "file": "diagnostics/media-count-orphan.md",
+      "summary": "# media_count: with no search in the knot does nothing."
+    },
+    {
+      "id": "diag:hud-cooldown-bad-value",
+      "kind": "diagnostic",
+      "name": "hud-cooldown-bad-value",
+      "status": "implemented",
+      "file": "diagnostics/hud-cooldown-bad-value.md",
+      "summary": "A # hud_cooldown: has no usable seconds, or its message holds { } or |."
+    },
+    {
+      "id": "diag:hud-unknown-id",
+      "kind": "diagnostic",
+      "name": "hud-unknown-id",
+      "status": "implemented",
+      "file": "diagnostics/hud-unknown-id.md",
+      "summary": "A HUD tag names a button no # hud_action: declares."
+    },
+    {
+      "id": "diag:include-path",
+      "kind": "diagnostic",
+      "name": "include-path",
+      "status": "implemented",
+      "file": "diagnostics/include-path.md",
+      "summary": "An INCLUDE path isn't a plain path inside the story folder."
+    },
+    {
+      "id": "diag:include-placement",
+      "kind": "diagnostic",
+      "name": "include-placement",
+      "status": "implemented",
+      "file": "diagnostics/include-placement.md",
+      "summary": "An INCLUDE is in the wrong place, or names a file twice."
+    },
+    {
+      "id": "diag:include-not-found",
+      "kind": "diagnostic",
+      "name": "include-not-found",
+      "status": "implemented",
+      "file": "diagnostics/include-not-found.md",
+      "summary": "The file an INCLUDE names can't be read from the story folder."
+    },
+    {
+      "id": "diag:include-outside-story",
+      "kind": "diagnostic",
+      "name": "include-outside-story",
+      "status": "implemented",
+      "file": "diagnostics/include-outside-story.md",
+      "summary": "An INCLUDE would read a file outside the story folder."
+    },
+    {
+      "id": "diag:include-limits",
+      "kind": "diagnostic",
+      "name": "include-limits",
+      "status": "implemented",
+      "file": "diagnostics/include-limits.md",
+      "summary": "The story has too many included files, or they are too large."
+    },
+    {
+      "id": "diag:include-file-content",
+      "kind": "diagnostic",
+      "name": "include-file-content",
+      "status": "implemented",
+      "file": "diagnostics/include-file-content.md",
+      "summary": "An included file holds something that belongs in the main file or in a knot."
+    },
+    {
+      "id": "diag:include-not-loaded",
+      "kind": "diagnostic",
+      "name": "include-not-loaded",
+      "status": "implemented",
+      "file": "diagnostics/include-not-loaded.md",
+      "summary": "The checker was given a main file without the files it INCLUDEs."
+    },
+    {
+      "id": "diag:ink-file-not-included",
+      "kind": "diagnostic",
+      "name": "ink-file-not-included",
+      "status": "implemented",
+      "file": "diagnostics/ink-file-not-included.md",
+      "summary": "An .ink file is in the story folder but no INCLUDE names it."
+    },
+    {
+      "id": "recipe:capture-player-name",
+      "kind": "recipe",
+      "name": "Ask the player their name, store it, and have characters remember it",
+      "status": "implemented",
+      "file": "recipes/capture-player-name.md",
+      "summary": "Ask the player their name, store it, and have characters remember it",
+      "keywords": [
+        "ask for a name",
+        "store the name",
+        "characters remember the player",
+        "name capture",
+        "introduce yourself",
+        "remember me next time"
+      ],
+      "related": [
+        "tag:input_var",
+        "var:_player_name",
+        "tag:memory_event",
+        "tag:memory_recall"
+      ]
+    },
+    {
+      "id": "recipe:hide-player-identity",
+      "kind": "recipe",
+      "name": "Make some characters not know who the player is",
+      "status": "implemented",
+      "file": "recipes/hide-player-identity.md",
+      "summary": "Make some characters not know who the player is",
+      "keywords": [
+        "stranger",
+        "character doesn't know me",
+        "hidden identity",
+        "unmasking",
+        "meet as strangers"
+      ],
+      "related": [
+        "var:_player_unknown",
+        "var:_player_known",
+        "concept:player-identity"
+      ]
+    },
+    {
+      "id": "recipe:memorable-moment",
+      "kind": "recipe",
+      "name": "Mark a big moment so characters bring it up in later sessions",
+      "status": "implemented",
+      "file": "recipes/memorable-moment.md",
+      "summary": "Mark a big moment so characters bring it up in later sessions",
+      "keywords": [
+        "remember this victory",
+        "bring up past events",
+        "memorable scene",
+        "callback to earlier",
+        "returning player greeting"
+      ],
+      "related": [
+        "tag:memory_event",
+        "tag:memory_recall",
+        "tag:room"
+      ]
+    },
+    {
+      "id": "recipe:flashback-without-memory",
+      "kind": "recipe",
+      "name": "Play a flashback or tutorial that characters must not remember",
+      "status": "implemented",
+      "file": "recipes/flashback-without-memory.md",
+      "summary": "Play a flashback or tutorial that characters must not remember",
+      "keywords": [
+        "flashback",
+        "dream sequence",
+        "tutorial not remembered",
+        "cutscene memory off"
+      ],
+      "related": [
+        "tag:no_memory",
+        "tag:memory_store",
+        "tag:memory_scope"
+      ]
+    },
+    {
+      "id": "recipe:first-conversation-scene",
+      "kind": "recipe",
+      "name": "Build a first conversation scene with a character",
+      "status": "implemented",
+      "file": "recipes/first-conversation-scene.md",
+      "summary": "Build a first conversation scene with a character",
+      "keywords": [
+        "first scene",
+        "basic conversation",
+        "start a dialogue",
+        "hello world story",
+        "character talks to player"
+      ],
+      "related": [
+        "tag:speaker",
+        "tag:beat",
+        "tag:max_exchanges",
+        "block:characters"
+      ]
+    },
+    {
+      "id": "recipe:chat-then-choices",
+      "kind": "recipe",
+      "name": "Let the player chat freely, then show choices",
+      "status": "implemented",
+      "file": "recipes/chat-then-choices.md",
+      "summary": "Let the player chat freely, then show choices",
+      "keywords": [
+        "talk then choose",
+        "choices after conversation",
+        "free chat before options"
+      ],
+      "related": [
+        "tag:show_choices",
+        "tag:after_exchanges",
+        "tag:goal_choice",
+        "tag:max_exchanges"
+      ]
+    },
+    {
+      "id": "recipe:route-typed-input",
+      "kind": "recipe",
+      "name": "Branch the story based on what the player types",
+      "status": "implemented",
+      "file": "recipes/route-typed-input.md",
+      "summary": "Branch the story based on what the player types",
+      "keywords": [
+        "branch on typed text",
+        "understand what the player wants",
+        "intent routing",
+        "classify the answer"
+      ],
+      "related": [
+        "tag:decide",
+        "tag:option",
+        "tag:decide_var",
+        "tag:input_var"
+      ]
+    },
+    {
+      "id": "recipe:conversation-goals",
+      "kind": "recipe",
+      "name": "Run an open conversation that listens for goals",
+      "status": "implemented",
+      "file": "recipes/conversation-goals.md",
+      "summary": "Run an open conversation that listens for goals",
+      "keywords": [
+        "open conversation with goals",
+        "listen for what the player says",
+        "react when the player compliments",
+        "director controls a free conversation",
+        "intent triggers a scene",
+        "multiple goals in one conversation",
+        "reveal information when asked",
+        "answer questions about items",
+        "lore on demand",
+        "keep facts out of the prompt"
+      ],
+      "related": [
+        "tag:on_reply",
+        "tag:option",
+        "tag:after_exchanges",
+        "tag:max_exchanges"
+      ]
+    },
+    {
+      "id": "recipe:planned-monologue",
+      "kind": "recipe",
+      "name": "Write a monologue that hits your points, with pacing and interruptions",
+      "status": "implemented",
+      "file": "recipes/planned-monologue.md",
+      "summary": "Write a monologue that hits your points, with pacing and interruptions",
+      "keywords": [
+        "monologue",
+        "villain speech",
+        "interrogation",
+        "character talks at length",
+        "say this exact line",
+        "dramatic pause between lines",
+        "let the player interrupt",
+        "buttons during a monologue",
+        "walk away mid-speech",
+        "skip the speech"
+      ],
+      "related": [
+        "tag:mark",
+        "tag:words",
+        "tag:gap",
+        "tag:max_interrupts",
+        "tag:on_interrupt",
+        "tag:on_goal"
+      ]
+    },
+    {
+      "id": "recipe:revisitable-hub",
+      "kind": "recipe",
+      "name": "Build a hub menu the player can return to",
+      "status": "implemented",
+      "file": "recipes/revisitable-hub.md",
+      "summary": "Build a hub menu the player can return to",
+      "keywords": [
+        "hub",
+        "menu scene",
+        "return to the main room",
+        "explore locations",
+        "repeatable choices"
+      ],
+      "related": [
+        "concept:dialogue-scenes",
+        "diag:once-only-choice-loop"
+      ]
+    },
+    {
+      "id": "recipe:custom-stats",
+      "kind": "recipe",
+      "name": "Track relationship and custom stats that persist between sessions",
+      "status": "implemented",
+      "file": "recipes/custom-stats.md",
+      "summary": "Track relationship and custom stats that persist between sessions",
+      "keywords": [
+        "relationship points",
+        "friendship stat",
+        "custom stat",
+        "persistent counter",
+        "stats survive restart"
+      ],
+      "related": [
+        "tag:stat",
+        "concept:persistence"
+      ]
+    },
+    {
+      "id": "recipe:llm-scored-persuasion",
+      "kind": "recipe",
+      "name": "Score how well the player persuades a character",
+      "status": "implemented",
+      "file": "recipes/llm-scored-persuasion.md",
+      "summary": "Score how well the player persuades a character",
+      "keywords": [
+        "persuasion check",
+        "judge the conversation",
+        "roleplay grading",
+        "convince the guard"
+      ],
+      "related": [
+        "tag:llm_scoring",
+        "tag:score_hints",
+        "tag:score_var",
+        "tag:standing_target"
+      ]
+    },
+    {
+      "id": "recipe:timed-challenge",
+      "kind": "recipe",
+      "name": "Add a countdown the player must beat",
+      "status": "implemented",
+      "file": "recipes/timed-challenge.md",
+      "summary": "Add a countdown the player must beat",
+      "keywords": [
+        "time limit",
+        "countdown pressure",
+        "answer before time runs out",
+        "bomb timer"
+      ],
+      "related": [
+        "tag:timer",
+        "tag:timer_fail",
+        "fn:timer_cancel",
+        "tag:timer_scope"
+      ]
+    },
+    {
+      "id": "recipe:quick-time-events",
+      "kind": "recipe",
+      "name": "Add press-the-button quick-time events",
+      "status": "implemented",
+      "file": "recipes/quick-time-events.md",
+      "summary": "Add press-the-button quick-time events",
+      "keywords": [
+        "quick time event",
+        "reaction challenge",
+        "press button fast",
+        "action sequence"
+      ],
+      "related": [
+        "fn:qte_prompt",
+        "fn:qte_mash",
+        "tag:qte_attempts",
+        "var:qte_success"
+      ]
+    },
+    {
+      "id": "recipe:right-image-for-the-moment",
+      "kind": "recipe",
+      "name": "Show the right image for each moment of the scene",
+      "status": "implemented",
+      "file": "recipes/right-image-for-the-moment.md",
+      "summary": "Show the right image for each moment of the scene",
+      "keywords": [
+        "show matching image",
+        "picture per scene",
+        "image search",
+        "photo slideshow"
+      ],
+      "related": [
+        "tag:media",
+        "tag:shot",
+        "tag:media_from",
+        "tag:media_persistent",
+        "tag:media_per_line",
+        "tag:media_count"
+      ]
+    },
+    {
+      "id": "recipe:outfits-and-transitions",
+      "kind": "recipe",
+      "name": "Give a character outfits and switch between them",
+      "status": "implemented",
+      "file": "recipes/outfits-and-transitions.md",
+      "summary": "Give a character outfits and switch between them",
+      "keywords": [
+        "change clothes",
+        "outfit switch",
+        "costume change",
+        "appearance stages"
+      ],
+      "related": [
+        "tag:outfit",
+        "tag:outfit_series",
+        "tag:outfit_transition",
+        "tag:theme"
+      ]
+    },
+    {
+      "id": "recipe:shape-linear",
+      "kind": "recipe",
+      "name": "Sketch a new linear story's structure before writing dialogue",
+      "status": "implemented",
+      "file": "recipes/shape-linear.md",
+      "summary": "Sketch a new linear story's structure before writing dialogue",
+      "keywords": [
+        "new story",
+        "outline the scenes",
+        "structure first",
+        "skeleton",
+        "stub",
+        "linear story",
+        "plan the flow"
+      ],
+      "related": [
+        "concept:dialogue-scenes"
+      ]
+    },
+    {
+      "id": "recipe:shape-rounds",
+      "kind": "recipe",
+      "name": "Sketch a new game with rounds before writing dialogue",
+      "status": "implemented",
+      "file": "recipes/shape-rounds.md",
+      "summary": "Sketch a new game with rounds before writing dialogue",
+      "keywords": [
+        "new story",
+        "structure first",
+        "skeleton",
+        "stub",
+        "round based game",
+        "win or lose",
+        "best of three"
+      ],
+      "related": [
+        "concept:dialogue-scenes",
+        "diag:once-only-choice-loop"
+      ]
+    },
+    {
+      "id": "recipe:shape-open-chat",
+      "kind": "recipe",
+      "name": "Sketch a new open-ended chat before writing dialogue",
+      "status": "implemented",
+      "file": "recipes/shape-open-chat.md",
+      "summary": "Sketch a new open-ended chat before writing dialogue",
+      "keywords": [
+        "new story",
+        "structure first",
+        "skeleton",
+        "stub",
+        "open ended chat",
+        "interrogate a character",
+        "debrief",
+        "ask how I did"
+      ],
+      "related": [
+        "tag:max_exchanges",
+        "tag:show_choices"
+      ]
+    }
+  ]
+}

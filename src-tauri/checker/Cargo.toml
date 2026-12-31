@@ -1,0 +1,20 @@
+[package]
+name = "agentic-checker"
+version = "0.1.0"
+description = "Headless Agentic Ink story checker (QuickJS host for the TS checker bundle)"
+authors = ["Anonymous"]
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+rquickjs = "0.9"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = ["Win32_System_Console"] }
+
+# rquickjs-sys 0.9 ships no pre-generated bindings for aarch64-pc-windows-msvc
+# (0.14 does); generate them at build time there with libclang, which
+# scripts/build-windows.ps1 already provides (LIBCLANG_PATH). Every other target
+# keeps the shipped bindings.
+[target.'cfg(all(windows, target_arch = "aarch64"))'.dependencies]
+rquickjs = { version = "0.9", features = ["bindgen"] }

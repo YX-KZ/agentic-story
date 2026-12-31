@@ -1,0 +1,11 @@
+# Cargo configuration for Agentic Story
+#
+# ONNX Runtime (the `ort` crate, used for CLIP/SigLIP image search) is now
+# STATICALLY linked into the binary via ort's `download-binaries` feature
+# (see the `ort` dependency in Cargo.toml). ort-sys downloads a prebuilt,
+# hash-verified static ONNX Runtime from pyke's CDN at build time and links it
+# in — the app needs no system onnxruntime at build or runtime.
+#
+# Do NOT set ORT_LIB_PATH / ORT_LIB_LOCATION / ORT_PREFER_DYNAMIC_LINK here:
+# when ORT_LIB_PATH is set, ort-sys links dynamically against that system dylib
+# (the old Homebrew behaviour) and the build is no longer self-contained.

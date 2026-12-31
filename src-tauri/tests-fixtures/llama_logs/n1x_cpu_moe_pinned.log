@@ -1,0 +1,18 @@
+### 26B-A4B Q4_K_M — this machine — --cpu-moe
+--model <REPO>\models\gemma-4-26B-A4B-it-UD-Q4_K_M.gguf --port 52362 --host 127.0.0.1 --ctx-size 57344 --batch-size 512 --ubatch-size 512 --parallel 7 --no-kv-unified --cache-ram 0 --cont-batching --fit on --cache-prompt --reasoning off -lv 4 --cpu-moe
+
+0.00.103.972 I ggml_cuda_init: found 1 CUDA devices (Total VRAM: 20840 MiB):
+0.00.104.101 I   Device 0: <GPU>, compute capability 12.1, VMM: yes, VRAM: 20840 MiB
+0.00.160.980 I common_params_fit_impl: getting device memory data for initial parameters:
+0.00.641.337 I common_params_fit_impl: projected to use 6176 MiB of device memory vs. 20708 MiB of free device memory
+0.00.641.345 I common_params_fit_impl: will leave 14532 >= 1024 MiB of free device memory, no changes needed
+0.00.641.348 I common_fit_params: successfully fit params to free device memory
+0.00.641.353 I common_fit_params: fitting params to free memory took 0.48 seconds
+0.00.726.951 I llama_prepare_model_devices: using device CUDA0 (<GPU>) (000f:01:00.0) - 20716 MiB free
+0.00.982.639 I load_tensors: loading model tensors, this can take a while... (load_mode = none)
+0.04.709.903 I load_tensors: offloaded 31/31 layers to GPU
+0.04.710.049 I load_tensors:        CUDA0 model buffer size =  2459.27 MiB
+0.04.710.056 I load_tensors:    CUDA_Host model buffer size = 14436.14 MiB
+0.04.716.219 W ggml_backend_cuda_device_get_memory: cudaMemGetInfo failed (out of memory), returning 0/0
+D:\a\llama.cpp\llama.cpp\ggml\src\ggml-cuda\ggml-cuda.cu:111: CUDA error
+0.04.720.353 E CUDA error: out of memory

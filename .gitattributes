@@ -1,0 +1,8 @@
+# Check out LF everywhere, including Windows (overrides core.autocrlf).
+# The Ink tooling, generated docs (INK_REFERENCE.md freshness test) and shell
+# scripts all assume LF; a CRLF checkout fails the test gate on Windows.
+* text=auto eol=lf
+
+# cmd.exe requires CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf

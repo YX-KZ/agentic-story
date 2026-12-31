@@ -1,0 +1,2 @@
+video, test, bars, color, pattern
+A test video showing SMPTE color bars. Standard video test pattern.

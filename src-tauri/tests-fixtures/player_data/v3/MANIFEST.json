@@ -1,0 +1,43 @@
+{
+  "fixture_version": 3,
+  "format_version": "3.0",
+  "generated_by": "src-tauri/src/memory/fixture.rs",
+  "files": [
+    {
+      "path": "characters/fixture_character/memories/memory.mv2",
+      "blake3": "ca571eb42630f2176a6bada5336a26a2391e76aa9d59959f1f2331c169148b2d"
+    },
+    {
+      "path": "characters/fixture_character/memories/memory.mv2.embeddings.bin",
+      "blake3": "f1059b9beb93c14ed3f7f1d99601d2902ba2799dd45e658a40d4afcda53753df"
+    },
+    {
+      "path": "characters/fixture_character/memories/memory.mv2.idx",
+      "blake3": "02dc60258ce4906b6ef835e6f388e2fc34ad5833d0d39658b4aa54630d96110b"
+    },
+    {
+      "path": "characters/fixture_character/memories/state.yml",
+      "blake3": "ebad6c85f25ab502a34bc6ad0613a52c05b8d48cf09a862e9b03d39f8df0edca"
+    },
+    {
+      "path": "stories/fixture_story/stats.yaml",
+      "blake3": "6ff0977be22f0d42084922fc05cd151c18322f0091ea9555b78285dd07ef4a0e"
+    },
+    {
+      "path": "stories/fixture_story/story.mv2",
+      "blake3": "b87f527d93504fa8ac18d52c06da0293e569e4692651f5dafeac7bb7d80e98f6"
+    },
+    {
+      "path": "stories/fixture_story/story.mv2.embeddings.bin",
+      "blake3": "ed91b3799a8254bc318f7dd0958f2bb9c22db5d4fdb530050d60cd8910727cc4"
+    },
+    {
+      "path": "stories/fixture_story/story.mv2.idx",
+      "blake3": "e7bb75110cd922b420ee0cb450239d1f5c201073de459a46abe2b0c791b0d0a2"
+    },
+    {
+      "path": "userdata/saves/fixture_story/autosave.json",
+      "blake3": "5b7ac131ec804154a0c3878d0f55e5ea5af507684d7c130660db35a625a74a86"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+name: Bug report
+description: Something broke, stalled, lost state or behaved differently from the docs.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Characters are not deterministic: what a character says
+        depends on the model, your hardware and the inference engine, so a reply you
+        didn't like is not a bug by itself. A story that breaks, stalls or loses state is.
+        Security problems: use private vulnerability reporting instead of an issue.
+
+        We take bug reports for official releases only. If you're on your own build or a
+        fork, try it on an official release first.
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: Help → About Agentic Story (on a Mac, in the Agentic Story menu)
+      placeholder: "0.90"
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - macOS (Apple Silicon)
+        - Windows x64
+        - Windows ARM64
+        - Linux x64
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: gpu
+    attributes:
+      label: Graphics card and memory
+      description: On a Mac, the chip and its memory.
+      placeholder: "RTX 4070 12 GB, 32 GB RAM"
+  - type: input
+    id: model
+    attributes:
+      label: Model
+      description: The chat model you were running (Model Manager), if the bug involves a character.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: What you did, in order. For a story problem, name the story and the knot, or attach a small .ink file that shows it.
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you expected, and what happened instead.
+    validations:
+      required: true
+  - type: checkboxes
+    id: behavior
+    attributes:
+      label: Story or character behavior
+      options:
+        - label: This used to work in an earlier version
+        - label: This behaves differently from the documentation
+  - type: textarea
+    id: log
+    attributes:
+      label: Transparency Pane excerpt (optional)
+      description: Ctrl+D opens it. Check it for personal content before you paste.
+      render: text

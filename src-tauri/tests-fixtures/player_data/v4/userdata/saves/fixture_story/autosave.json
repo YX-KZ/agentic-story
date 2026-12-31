@@ -1,0 +1,11 @@
+{
+  "save_version": "1",
+  "saved_at": "2026-10-01T00:05:00Z",
+  "story_id": "fixture_story",
+  "current_knot": "lighthouse",
+  "primary_character_id": "fixture_character",
+  "cast": { "guide": "fixture_character" },
+  "ink_state": "{\"inkSaveVersion\":10,\"root\":[]}",
+  "timer_scope": "story",
+  "fixture_only_key": "keep me"
+}

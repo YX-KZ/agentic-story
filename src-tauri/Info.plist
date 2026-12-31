@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Merged into the generated macOS bundle plist by Tauri.
+
+  NSMicrophoneUsageDescription is what macOS shows in the one-time permission
+  dialog, under the "\"Agentic Story\" would like to access the microphone"
+  headline. It must describe the actual behaviour, because the actual behaviour
+  is the promise: the mic opens only between press and release of the talk
+  button, audio is never written to disk, and transcription happens on this
+  machine via Apple's on-device speech engine.
+
+  There is deliberately NO NSSpeechRecognitionUsageDescription: that key gates
+  the legacy SFSpeechRecognizer, which could ship audio to Apple's servers.
+  macOS 26's SpeechAnalyzer has no cloud path, so it doesn't use that gate —
+  and declaring it would imply a capability this app does not have.
+-->
+<plist version="1.0">
+<dict>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Agentic Story listens only while you hold the talk button, so you can speak your reply instead of typing it. Your speech is turned into text on this Mac using Apple's on-device speech engine — the audio is never saved and never leaves your computer.</string>
+</dict>
+</plist>

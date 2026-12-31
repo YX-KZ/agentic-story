@@ -1,0 +1,556 @@
+/**
+ * Dialog system: the one place that says what a button, a popup and a settings
+ * panel look like. Loaded once (src/routes/+layout.svelte), global on purpose.
+ *
+ * A component adds only what is its own (a list, a picker). It never restyles
+ * .btn, .confirm-overlay, .confirm-dialog or .confirm-actions;
+ * dialogSystem.test.ts checks that.
+ *
+ * Which button:
+ *   .btn-go         setup, download, recovery: what we suggest
+ *   .btn-stop       the answer we advise against in that same question
+ *   .btn-primary    everywhere else: the main action
+ *   .btn-secondary  everywhere else: any other action
+ *   .btn-danger     deletes or loses something
+ * Order: main action first, the way out last, right-aligned in a dialog.
+ */
+
+:root {
+  --ui-page: #2e3440;
+  --ui-surface: #3b4252;
+  --ui-raised: #434c5e;
+  --ui-border: #4c566a;
+  --ui-text: #eceff4;
+  --ui-text-soft: #d8dee9;
+  --ui-accent: #88c0d0;
+  --ui-ask: #ebcb8b;
+  /* Red text and outlines on --ui-surface (4.6:1; #bf616a is only 2.5:1). */
+  --ui-danger-text: #eb9aa1;
+  --ui-danger-line: #bf616a;
+
+  /* Button fills: white text on each is at least 4.5:1. */
+  --btn-go: #3b7d52;
+  --btn-go-hover: #326b46;
+  --btn-stop: #b5505b;
+  --btn-stop-hover: #9f434d;
+  --btn-primary: #4f729d;
+  --btn-primary-hover: #456489;
+
+  --font-dialog-title: 1.2rem;
+  --font-dialog-text: 0.95rem;
+  --font-dialog-note: 0.85rem;
+  --font-button: 0.9rem;
+  --font-button-small: 0.8rem;
+}
+
+/* ---- 1. Buttons ------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  flex: 0 0 auto;
+  max-width: 100%;
+  padding: 0.5rem 1.25rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: var(--font-button);
+  font-weight: 600;
+  line-height: 1.35;
+  color: #fff;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
+}
+.btn-small {
+  padding: 0.3rem 0.8rem;
+  font-size: var(--font-button-small);
+}
+
+.btn-go { background: var(--btn-go); }
+.btn-go:hover:not(:disabled) { background: var(--btn-go-hover); }
+.btn-stop { background: var(--btn-stop); }
+.btn-stop:hover:not(:disabled) { background: var(--btn-stop-hover); }
+.btn-primary { background: var(--btn-primary); }
+.btn-primary:hover:not(:disabled) { background: var(--btn-primary-hover); }
+.btn-secondary {
+  background: var(--ui-raised);
+  border-color: var(--ui-border);
+  color: var(--ui-text);
+}
+.btn-secondary:hover:not(:disabled) { background: var(--ui-border); }
+.btn-danger {
+  background: transparent;
+  border-color: var(--ui-danger-line);
+  color: var(--ui-danger-text);
+}
+.btn-danger:hover:not(:disabled) { background: rgba(191, 97, 106, 0.18); }
+
+/* A quiet action inside text: "Show 3 more sizes", "Change…". */
+.btn-link {
+  background: none;
+  border: none;
+  padding: 0.3rem 0;
+  font-family: inherit;
+  font-size: var(--font-button-small);
+  color: var(--ui-accent);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.btn-link:hover:not(:disabled) { color: var(--ui-text); }
+.btn-link:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn-spinner {
+  flex: 0 0 auto;
+  width: 0.85rem;
+  height: 0.85rem;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: ui-spin 0.8s linear infinite;
+}
+@keyframes ui-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ---- 2. Dialogs ------------------------------------------------------- */
+.confirm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.6);
+}
+/* Above everything, the Transparency Pane included. */
+.confirm-overlay.overlay-top { z-index: var(--z-analysis-dialog); }
+
+.confirm-dialog {
+  position: relative;
+  box-sizing: border-box;
+  width: min(var(--dialog-width, 480px), 100%);
+  max-height: 100%;
+  overflow: auto;
+  padding: 1.75rem 2rem;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  color: var(--ui-text);
+  text-align: left;
+}
+.confirm-dialog.dialog-wide { --dialog-width: 600px; }
+.confirm-dialog.dialog-widest { --dialog-width: 700px; }
+.confirm-dialog.dialog-alert { border-color: var(--ui-danger-line); }
+
+/* Yellow asks, blue informs, red is an error. */
+.confirm-dialog .dialog-title {
+  margin: 0 0 0.75rem;
+  font-size: var(--font-dialog-title);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ui-ask);
+}
+.confirm-dialog .dialog-title.info { color: var(--ui-accent); }
+.confirm-dialog .dialog-title.error { color: var(--ui-danger-text); }
+/* Clears the corner ×. */
+.confirm-dialog .dialog-close ~ .dialog-title { padding-right: 2rem; }
+
+.confirm-dialog p {
+  margin: 0 0 1rem;
+  font-size: var(--font-dialog-text);
+  line-height: 1.5;
+  color: var(--ui-text-soft);
+}
+.confirm-dialog .dialog-note {
+  margin: 0 0 0.75rem;
+  font-size: var(--font-dialog-note);
+}
+.confirm-dialog .dialog-error {
+  margin: 0.75rem 0;
+  font-size: var(--font-dialog-note);
+  color: var(--ui-danger-text);
+  overflow-wrap: anywhere;
+}
+.confirm-dialog code {
+  padding: 0.05rem 0.35rem;
+  background: var(--ui-page);
+  border-radius: 4px;
+}
+
+.confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.dialog-close {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.75rem;
+  padding: 0.2rem 0.5rem;
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--ui-text-soft);
+  opacity: 0.6;
+  cursor: pointer;
+}
+.dialog-close:hover { opacity: 1; }
+
+.dialog-input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  background: var(--ui-page);
+  border: 1px solid var(--ui-border);
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: var(--font-dialog-text);
+  color: var(--ui-text);
+}
+
+/* "Don't ask again". A SQUARE with a check, hand-drawn: the native control
+   renders rounded on some setups and reads as one more radio circle. */
+.dialog-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1rem 0 0;
+  font-size: var(--font-dialog-note);
+  color: var(--ui-text-soft);
+  cursor: pointer;
+}
+.dialog-check input {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-grid;
+  place-content: center;
+  flex: 0 0 auto;
+  width: 0.95rem;
+  height: 0.95rem;
+  margin: 0;
+  background: transparent;
+  border: 1.5px solid var(--ui-accent);
+  border-radius: 3px;
+  cursor: pointer;
+}
+.dialog-check input:checked { background: var(--ui-accent); }
+.dialog-check input:checked::after {
+  content: '✓';
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ui-page);
+}
+
+/* ---- 3. Model lists --------------------------------------------------- */
+/* What a download contains: one card per model. */
+.model-cards {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+.model-cards > li {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.7rem 0.9rem;
+  background: var(--ui-page);
+  border-radius: 8px;
+}
+.model-line { display: flex; align-items: center; gap: 0.6rem; }
+.model-line-name { flex: 1; font-weight: 600; }
+.model-line-size {
+  color: var(--ui-accent);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.model-line-note {
+  font-size: var(--font-dialog-note);
+  line-height: 1.4;
+  color: var(--ui-text-soft);
+}
+
+/* Pick one model: radio rows with tags. */
+.quant-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  max-height: 16rem;
+  margin-bottom: 0.35rem;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.quant-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.quant-row:hover { background: rgba(216, 222, 233, 0.06); }
+.quant-row.selected {
+  background: rgba(94, 129, 172, 0.22);
+  border-color: #5e81ac;
+}
+.quant-name {
+  flex: 1 1 8rem;
+  min-width: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  overflow-wrap: anywhere;
+}
+/* The quality axis a newcomer can read: the app font, not mono. */
+.quant-bits,
+.quant-none {
+  font-family: Inter, Avenir, Helvetica, Arial, sans-serif;
+  font-weight: 600;
+}
+/* The model's real name, for the people who talk in quant labels. */
+.quant-real { font-size: 0.72rem; opacity: 0.65; }
+.quant-size {
+  flex: 0 0 auto;
+  margin-left: auto;
+  white-space: nowrap;
+  opacity: 0.7;
+}
+.quant-tag {
+  flex: 0 0 auto;
+  padding: 0.1rem 0.45rem;
+  background: rgba(216, 222, 233, 0.12);
+  border-radius: 10px;
+  font-size: 0.7rem;
+  font-style: normal;
+  white-space: nowrap;
+}
+/* Solid: an endorsement, not a fact. */
+.quant-tag.recommended { background: #a3be8c; color: #2e3440; font-weight: 600; }
+.quant-tag.fits,
+.quant-tag.installed { background: rgba(163, 190, 140, 0.2); color: #a3be8c; }
+/* Runs with part of the model in system RAM: works, slower. */
+.quant-tag.spill { background: rgba(136, 192, 208, 0.16); color: #88c0d0; }
+/* Stronger than "fits": this machine has actually run it. */
+.quant-tag.proven { background: rgba(136, 192, 208, 0.25); color: #88c0d0; font-weight: 600; }
+.quant-tag.authored { background: rgba(94, 129, 172, 0.35); color: #cfe0f5; }
+.quant-tag.muted { opacity: 0.65; }
+/* Should load, with little room to spare. */
+.quant-tag.tight { background: rgba(235, 203, 139, 0.2); color: var(--ui-ask); }
+.quant-tag.warn { background: rgba(191, 97, 106, 0.2); color: var(--ui-danger-text); }
+
+/* ---- 4. Progress ------------------------------------------------------ */
+.ui-progress {
+  width: 100%;
+  height: 8px;
+  overflow: hidden;
+  background: var(--ui-raised);
+  border-radius: 4px;
+}
+.ui-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #5e81ac, #88c0d0);
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+.ui-progress-stats {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.4rem;
+  font-size: 0.8rem;
+  color: var(--ui-text-soft);
+  opacity: 0.8;
+}
+
+/* ---- 5. Full-screen panels: Settings, Model Manager ------------------- */
+/* :where() keeps these weak, so a panel's own rule always wins. */
+.overlay-panel {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay-panel);
+  overflow: auto;
+  background: var(--ui-page);
+}
+.panel-container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 2rem;
+  color: var(--ui-text);
+}
+.panel-container > :where(header) {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+/* A panel with tabs: its header and tabs stay put while the tab scrolls. */
+.panel-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: -2rem 0 1rem;
+  padding-top: 2rem;
+  background: var(--ui-page);
+}
+.panel-head > :where(header) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1rem;
+}
+/* Focus never lands underneath that header. */
+.overlay-panel:has(.panel-head) { scroll-padding: 11rem 0 2rem; }
+.panel-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--ui-border);
+}
+.panel-tab {
+  padding: 0.6rem 1.1rem;
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  border-radius: 6px 6px 0 0;
+  font-family: inherit;
+  font-size: var(--font-dialog-text);
+  font-weight: 600;
+  color: var(--ui-text-soft);
+  cursor: pointer;
+}
+.panel-tab:hover { background: var(--ui-surface); }
+.panel-tab[aria-selected="true"] {
+  border-bottom-color: var(--ui-accent);
+  color: var(--ui-text);
+}
+.panel-tab:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: -2px;
+}
+/* Something on this tab has to be fixed before saving. */
+.panel-tab-flag {
+  display: inline-block;
+  width: 1.2em;
+  margin-left: 0.3rem;
+  border-radius: 50%;
+  background: var(--btn-stop);
+  font-size: 0.8em;
+  line-height: 1.2em;
+  text-align: center;
+  color: #fff;
+}
+.panel-head :where(.error-banner) { margin: 1rem 0 0; }
+
+.panel-container :where(h1) { flex: 1; margin: 0; font-size: 1.75rem; }
+.panel-container :where(h2) { margin: 0 0 1rem; font-size: 1.1rem; color: var(--ui-accent); }
+.panel-container :where(.card) {
+  margin-bottom: 1rem;
+  padding: 1.5rem;
+  background: var(--ui-surface);
+  border-radius: 12px;
+}
+.panel-container :where(.loading) { padding: 3rem; text-align: center; }
+.panel-container :where(.spinner) {
+  width: 32px;
+  height: 32px;
+  margin: 0 auto 1rem;
+  border: 3px solid var(--ui-border);
+  border-top-color: var(--ui-accent);
+  border-radius: 50%;
+  animation: ui-spin 1s linear infinite;
+}
+.panel-container :where(.error-banner) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  background: rgba(191, 97, 106, 0.2);
+  border: 1px solid var(--ui-danger-line);
+  border-radius: 8px;
+}
+.panel-container :where(.error-banner p) { margin: 0; color: var(--ui-danger-text); }
+.panel-container :where(select, input[type="text"], input[type="number"]) {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  background: var(--ui-raised);
+  border: 1px solid var(--ui-border);
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: var(--font-button);
+  color: var(--ui-text);
+}
+.panel-container :where(input[type="number"]) { width: 120px; }
+.panel-container :where(select, input):focus {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 1px;
+}
+/* The small print under a heading or a control. */
+.panel-container :where(.panel-hint) {
+  margin: 0.25rem 0 0;
+  font-size: var(--font-dialog-note);
+  line-height: 1.5;
+  color: var(--ui-text-soft);
+  opacity: 0.7;
+}
+/* Tucks under the heading or field above it. */
+.panel-container .panel-hint.section-hint { margin: -0.5rem 0 1rem; }
+.panel-container .section-hint a { color: var(--ui-accent); }
+.panel-container .section-hint code {
+  padding: 0 0.25rem;
+  background: var(--ui-raised);
+  border-radius: 3px;
+  font-family: ui-monospace, monospace;
+}
+/* One setting: a label with its control under it, or a checkbox beside it. */
+.panel-container .field { margin-bottom: 0.75rem; }
+.panel-container .field label,
+.panel-container .field-title {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 0.85rem;
+  color: var(--ui-text-soft);
+}
+.panel-container .field-title { font-weight: 500; }
+.panel-container .checkbox-field { display: flex; align-items: center; gap: 0.5rem; }
+.panel-container .checkbox-field label { margin-bottom: 0; }
+.panel-container .checkbox-field input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--ui-accent);
+}
+/* Buttons in a card follow its text, on the left. */
+.panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+:root[data-reduce-motion] :is(.btn-spinner, .panel-container .spinner) { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .btn-spinner,
+  .panel-container .spinner { animation: none; }
+}

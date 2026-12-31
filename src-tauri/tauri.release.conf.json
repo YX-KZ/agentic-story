@@ -1,0 +1,61 @@
+{
+  "bundle": {
+    "resources": {
+      "../stories/_showcase/_showcase.ink": "stories/_showcase/_showcase.ink",
+      "../stories/_showcase/wings/*.ink": "stories/_showcase/wings/",
+      "../stories/_showcase/media": "stories/_showcase/media",
+      "../stories/_showcase/image_vectors.bin": "stories/_showcase/image_vectors.bin",
+      "../stories/_showcase/thumbnail.jpeg": "stories/_showcase/thumbnail.jpeg",
+      "../stories/_sarah_street_corner/_sarah_street_corner.ink": "stories/_sarah_street_corner/_sarah_street_corner.ink",
+      "../stories/_sarah_street_corner/thumbnail.jpeg": "stories/_sarah_street_corner/thumbnail.jpeg",
+      "../stories/_debrief/_debrief.ink": "stories/_debrief/_debrief.ink",
+      "../stories/_debrief/thumbnail.jpeg": "stories/_debrief/thumbnail.jpeg",
+      "../stories/_coach_workout/_coach_workout.ink": "stories/_coach_workout/_coach_workout.ink",
+      "../stories/_coach_workout/thumbnail.jpg": "stories/_coach_workout/thumbnail.jpg",
+      "../stories/_coach_workout/characters/reyes_mendez_coach/character.toml": "stories/_coach_workout/characters/reyes_mendez_coach/character.toml",
+      "../stories/_coach_workout/characters/reyes_mendez_coach/thumbnail.jpg": "stories/_coach_workout/characters/reyes_mendez_coach/thumbnail.jpg",
+      "../stories/_coach_workout/characters/reyes_mendez_coach/image_vectors.bin": "stories/_coach_workout/characters/reyes_mendez_coach/image_vectors.bin",
+      "../stories/_coach_workout/characters/reyes_mendez_coach/kettlebell/*.jpeg": "stories/_coach_workout/characters/reyes_mendez_coach/kettlebell/",
+      "../stories/_coach_workout/characters/reyes_mendez_coach/kettlebell/*.txt": "stories/_coach_workout/characters/reyes_mendez_coach/kettlebell/",
+      "../stories/_coach_workout/characters/reyes_mendez_coach/planks/*.jpeg": "stories/_coach_workout/characters/reyes_mendez_coach/planks/",
+      "../stories/_coach_workout/characters/reyes_mendez_coach/planks/*.txt": "stories/_coach_workout/characters/reyes_mendez_coach/planks/",
+      "../stories/_coach_workout/characters/reyes_mendez_coach/pushups/*.jpeg": "stories/_coach_workout/characters/reyes_mendez_coach/pushups/",
+      "../stories/_coach_workout/characters/reyes_mendez_coach/pushups/*.txt": "stories/_coach_workout/characters/reyes_mendez_coach/pushups/",
+      "../stories/_coach_workout/characters/reyes_mendez_coach/warmup/*.jpeg": "stories/_coach_workout/characters/reyes_mendez_coach/warmup/",
+      "../stories/_coach_workout/characters/reyes_mendez_coach/warmup/*.txt": "stories/_coach_workout/characters/reyes_mendez_coach/warmup/",
+      "../stories/_coach_workout/characters/reyes_mendez_coach/rowing/1/*.jpeg": "stories/_coach_workout/characters/reyes_mendez_coach/rowing/1/",
+      "../stories/_coach_workout/characters/reyes_mendez_coach/rowing/1/*.txt": "stories/_coach_workout/characters/reyes_mendez_coach/rowing/1/",
+      "../stories/_coach_workout/characters/reyes_mendez_coach/rowing/2/*.jpeg": "stories/_coach_workout/characters/reyes_mendez_coach/rowing/2/",
+      "../stories/_coach_workout/characters/reyes_mendez_coach/rowing/2/*.txt": "stories/_coach_workout/characters/reyes_mendez_coach/rowing/2/",
+      "../stories/_coach_workout/characters/reyes_mendez_coach/rowing/t2/*.jpeg": "stories/_coach_workout/characters/reyes_mendez_coach/rowing/t2/",
+      "../stories/_coach_workout/characters/reyes_mendez_coach/rowing/t2/*.txt": "stories/_coach_workout/characters/reyes_mendez_coach/rowing/t2/",
+      "../characters/aria_vale_base/aria_vale_base.toml": "characters/aria_vale_base/aria_vale_base.toml",
+      "../characters/aria_vale_base/thumbnail.jpg": "characters/aria_vale_base/thumbnail.jpg",
+      "../characters/aria_vale_base/*.jpeg": "characters/aria_vale_base/",
+      "../characters/aria_vale_base/*.txt": "characters/aria_vale_base/",
+      "../characters/aria_vale_base/image_vectors.bin": "characters/aria_vale_base/image_vectors.bin",
+      "../characters/sarah_baker_base/character.toml": "characters/sarah_baker_base/character.toml",
+      "../characters/sarah_baker_base/thumbnail.jpg": "characters/sarah_baker_base/thumbnail.jpg",
+      "../characters/sarah_baker_base/*.jpeg": "characters/sarah_baker_base/",
+      "../characters/sarah_baker_base/*.txt": "characters/sarah_baker_base/",
+      "../characters/sarah_baker_base/image_vectors.bin": "characters/sarah_baker_base/image_vectors.bin",
+      "../characters/character.schema.json": "characters/character.schema.json",
+      "../authoring-kit/docs": "authoring-kit/docs",
+      "../authoring-kit/book": "authoring-kit/book",
+      "../licenses/LGPL-2.1.txt": "licenses/LGPL-2.1.txt",
+      "../licenses/THIRD_PARTY_NOTICES.md": "licenses/THIRD_PARTY_NOTICES.md"
+    },
+    "externalBin": [
+      "binaries/llama-server"
+    ],
+    "windows": {
+      "nsis": {
+        "installMode": "both"
+      }
+    },
+    "macOS": {
+      "signingIdentity": "-",
+      "hardenedRuntime": false
+    }
+  }
+}

@@ -1,0 +1,233 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://agenticstory.local/character.schema.json",
+  "title": "Agentic Story character definition",
+  "description": "Schema for character .toml files. Editor aid: with the 'Even Better TOML' VS Code extension and a `#:schema ../character.schema.json` first line, typos and structural mistakes are flagged as you type. The app's character loader is the source of truth; it additionally enforces rules a schema can't express: series states numbered contiguously 1..N, every transition targeting an existing state N ≥ 2, and `default` naming a declared outfit.",
+  "type": "object",
+  "required": ["name"],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Major version of the character format (optional, defaults to 2). 1 was the beta of 2 and means the same. Older app versions reject files declaring a newer format with a clear 'needs a newer version' message."
+    },
+    "name": {
+      "type": "string",
+      "description": "Display name shown in the launcher and dialogue nameplates, and printed by {slot} in story text. For the short forms stories use in narration, add first_name / last_name."
+    },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Categorization tags shown on the launcher card."
+    },
+    "model": {
+      "type": "string",
+      "description": "Preferred LLM model (optional)."
+    },
+    "temperature": {
+      "type": "number",
+      "description": "LLM sampling temperature for this character (e.g. 0.7)."
+    },
+    "personality": {
+      "type": "string",
+      "description": "Freeform personality prose fed to the LLM. Use a TOML multiline string: personality = \"\"\" ... \"\"\""
+    },
+    "pronouns": {
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[^{}$#|\\n\\r]*$",
+      "description": "How this character is referred to — by the model AND in story text. A story writes whatever pronoun its author pictured ({vendor.she}, {vendor.his}, {vendor.him}) and the reader sees this character's word. Built-in sets: \"she/her\", \"he/him\", \"they/them\", \"it/its\", \"xe/xem\", \"ze/hir\", \"ze/zir\", \"ey/em\", \"fae/faer\", \"ve/ver\", \"e/em\", \"per/per\". Any other set: write all five forms, subject/object/possessive/possessive pronoun/reflexive, e.g. \"xe/xem/xyr/xyrs/xemself\". Mixed (\"she/they\"): story text uses the first set. Letters, apostrophes and hyphens; at most 16 characters per form and 64 in total. Missing or unusable → story text uses they/them (an unusable value is ignored with a warning)."
+    },
+    "first_name": {
+      "type": "string",
+      "maxLength": 32,
+      "pattern": "^[^{}$#|\\n\\r]*$",
+      "description": "What {slot.first_name} prints in story text, e.g. \"Reyes\" for name = \"Reyes Mendez\". Optional — falls back to `name`. Letters, spaces, apostrophes, hyphens and periods, starting with a letter; at most 32 characters (an unusable value is ignored with a warning)."
+    },
+    "last_name": {
+      "type": "string",
+      "maxLength": 32,
+      "pattern": "^[^{}$#|\\n\\r]*$",
+      "description": "What {slot.last_name} prints in story text, e.g. \"Vale\" for name = \"Detective Vale\". Optional — falls back to `name`. Same rules as first_name."
+    },
+    "memory": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10,
+      "description": "Memory rating: 0 = no memory, 10 = perfect recall. Defaults to 7."
+    },
+    "voice_examples": {
+      "type": "object",
+      "additionalProperties": { "type": "string" },
+      "description": "Named example lines that anchor the character's voice (key → example text)."
+    },
+    "action_style": {
+      "type": "string",
+      "description": "How this character frames real-world action prompts."
+    },
+    "patterns": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Conversation patterns.",
+      "properties": {
+        "information_gathering": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "How the character gathers information in conversation."
+        },
+        "failure_handling": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "How the character reacts to failures and mistakes."
+        }
+      }
+    },
+    "boundaries": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What the character will and will not do.",
+      "properties": {
+        "will_do": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "wont_do": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "interjection_topics": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Topics this character interjects on as a bystander in multi-character scenes. Stories can override per scene with # interjection_topics_<slot>:."
+    },
+    "outfit": {
+      "type": "object",
+      "description": "Outfit declarations. `default = \"<name>\"` picks the outfit at story start; each `[outfit.<name>]` table declares one outfit. Write `default` before the first [outfit.<name>] header (TOML rule).",
+      "properties": {
+        "default": {
+          "type": "string",
+          "description": "Name of the outfit active at story start (must match a declared outfit)."
+        }
+      },
+      "additionalProperties": { "$ref": "#/definitions/outfit" }
+    },
+    "standing": {
+      "$ref": "#/definitions/stat_ladder",
+      "description": "FEEL ladder: how the character's `standing` stat (-100..100 — how they feel about the player) reads into stage direction. Auto-injected into the dialogue prompt as the value changes."
+    },
+    "willing": {
+      "$ref": "#/definitions/stat_ladder",
+      "description": "DO ladder: how the character's `willing` stat (-100..100 — how readily they do what the player asks) reads into stage direction."
+    },
+    "familiar": {
+      "$ref": "#/definitions/stat_ladder",
+      "description": "Optional KNOW ladder keyed on the meeting count (0..infinity). Absent = the default \"You've met the player N times\" line."
+    }
+  },
+  "definitions": {
+    "stat_ladder": {
+      "type": "object",
+      "description": "A relationship-stat -> stage-direction ladder. Each key is the value the band starts at (e.g. `-100 = \"...\"`); its text applies from there up until the next key listed (the last runs to the ceiling). The lowest key MUST be the axis floor (-100 for standing/willing, 0 for familiar) so every value is covered.",
+      "minProperties": 1,
+      "patternProperties": {
+        "^-?[0-9]+$": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "outfit": {
+      "type": "object",
+      "required": ["prompt"],
+      "description": "One outfit ([outfit.<name>] — the table name is the outfit's id). Plain outfit: just these fields. Series outfit: add numbered state tables [outfit.<name>.1], [outfit.<name>.2], … (contiguous from 1; state N's images live in <folder>/<N>/) and optional [outfit.<name>.transition.<N>] tables.",
+      "properties": {
+        "label": {
+          "type": "string",
+          "description": "Short human-facing identity safe to speak in dialogue (for example \"Charcoal suit\", \"Suppressing fire\", or \"Walkout planks\"). Used as <slot>_request_label; falls back to a humanized outfit id."
+        },
+        "prompt": {
+          "type": "string",
+          "description": "Base appearance description — drives media search and (future) image generation."
+        },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Search keywords for the LLM outfit selector."
+        },
+        "folder": {
+          "type": "string",
+          "description": "Media folder override (defaults to the outfit name)."
+        },
+        "beat_hint": {
+          "type": "string",
+          "description": "Dialogue direction injected while this outfit is active (per-state beat_hint overrides it)."
+        },
+        "fits": {
+          "type": "string",
+          "description": "Routing hint for # outfit_request: matching — what kind of request maps to this outfit (e.g. \"full-body cardio pull\"). Falls back to prompt when unset."
+        },
+        "transition": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Transitions keyed by DESTINATION state: [outfit.<name>.transition.N] is the 'becoming state N' moment (N ≥ 2, state N must exist). Images live in <folder>/tN/; an empty folder skips the transition knot.",
+          "patternProperties": {
+            "^[1-9][0-9]*$": { "$ref": "#/definitions/transition" }
+          }
+        }
+      },
+      "patternProperties": {
+        "^[1-9][0-9]*$": { "$ref": "#/definitions/state" }
+      },
+      "additionalProperties": false
+    },
+    "state": {
+      "type": "object",
+      "required": ["prompt"],
+      "additionalProperties": false,
+      "description": "One series state ([outfit.<name>.<N>]). N is 1-based and must be contiguous; images live in <folder>/<N>/ unless `folder` overrides.",
+      "properties": {
+        "label": {
+          "type": "string",
+          "description": "Human label for this file and pane messages only — never feeds prompts or media."
+        },
+        "prompt": {
+          "type": "string",
+          "description": "Appearance description for this state."
+        },
+        "beat_hint": {
+          "type": "string",
+          "description": "Dialogue direction while this state is active (overrides the outfit-level beat_hint)."
+        },
+        "folder": {
+          "type": "string",
+          "description": "Overrides the default <folder>/<N> media folder for this state."
+        }
+      }
+    },
+    "transition": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "One transition ([outfit.<name>.transition.<N>]) — played by a # outfit_transition knot when <folder>/t<N>/ holds images; skipped otherwise.",
+      "properties": {
+        "label": {
+          "type": "string",
+          "description": "Human label for this file and pane messages only."
+        },
+        "beat_hint": {
+          "type": "string",
+          "description": "Dialogue direction injected WHILE the transition plays (overrides the destination state's beat_hint)."
+        },
+        "prompts": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Media-selection hints and future image-generation inputs (one is picked at random)."
+        },
+        "folder": {
+          "type": "string",
+          "description": "Overrides the default <folder>/t<N> media folder."
+        }
+      }
+    }
+  }
+}

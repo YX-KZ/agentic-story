@@ -1,0 +1,295 @@
+name: CI
+
+# Test gate for every push/PR to main, and the first job of every release
+# build (release.yml calls it).
+# Jobs mirror the local pre-commit gate:
+#   web:  pnpm check → pnpm test → pnpm test:stories (strict ink audit included)
+#   rust: pnpm test:rust (src-tauri lib tests + tests-standalone crate),
+#         with Rust warnings denied
+#   docs: authoring-kit — mdBook site + offline-search smoke, checker-bundle
+#         freshness, checker crate tests (all stories pass strict under
+#         QuickJS), and the byte-level binary-vs-TS parity sweep
+#   windows-arm-web, windows-arm-rust: the web and rust gates on Windows on Arm
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+  # release.yml runs this whole gate before it builds anything.
+  workflow_call:
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v5
+        with:
+          version: 9
+
+      - name: Setup Node 20
+        uses: actions/setup-node@v5
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install pnpm dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Type check (svelte-check)
+        run: pnpm check
+
+      - name: Unit tests (vitest)
+        run: pnpm test
+
+      - name: Story gate (compile + lint + playthrough + strict ink audit)
+        run: pnpm test:stories
+
+  rust:
+    # ubuntu-22.04 matches release.yml's Linux target environment.
+    runs-on: ubuntu-22.04
+    env:
+      # No debug info: the test programs are much smaller without it,
+      # and a failed assertion still names its file and line.
+      CARGO_PROFILE_DEV_DEBUG: 0
+    steps:
+      - uses: actions/checkout@v5
+
+      # The hosted image starts with little free disk, and our build plus its
+      # restored cache can fill it. These SDKs come preinstalled and are unused.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup
+          df -h /
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust build cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            ./src-tauri -> target
+            ./src-tauri/tests-standalone -> target
+
+      # System deps copied from release.yml; libgtk-3-dev is explicit for the
+      # rfd error-dialog dependency (gtk3 feature), libudev-dev for gamepads
+      # (gilrs), libssl-dev for downloads (reqwest's native TLS).
+      - name: Install Linux system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libappindicator3-dev \
+            librsvg2-dev \
+            libgtk-3-dev \
+            libudev-dev \
+            libssl-dev \
+            patchelf \
+            pkg-config \
+            nasm \
+            zlib1g-dev
+
+      # Same vendored decode-only LGPL static FFmpeg as release.yml, so CI
+      # tests the exact link path that ships (--features static-media). Static
+      # linking means no LD_LIBRARY_PATH needed at test runtime. Cache key
+      # format matches release.yml so the two workflows share entries.
+      - name: Read pinned FFmpeg version
+        id: ffmpeg_ver
+        run: echo "version=$(cat src-tauri/FFMPEG_VERSION | tr -d '[:space:]')" >> $GITHUB_OUTPUT
+
+      - name: Cache vendored FFmpeg
+        uses: actions/cache@v5
+        with:
+          path: src-tauri/vendor/ffmpeg-x86_64-unknown-linux-gnu
+          key: ffmpeg-x86_64-unknown-linux-gnu-${{ steps.ffmpeg_ver.outputs.version }}-${{ hashFiles('scripts/build-ffmpeg.sh') }}
+
+      - name: Build vendored FFmpeg (decode-only LGPL static)
+        run: |
+          ./scripts/build-ffmpeg.sh
+          echo "PKG_CONFIG_PATH=$PWD/src-tauri/vendor/ffmpeg-x86_64-unknown-linux-gnu/lib/pkgconfig" >> $GITHUB_ENV
+
+      # Any Rust warning fails the gate. Warnings used to fail nothing, so
+      # they piled up unseen (45 by 2026-12); denying them here keeps the
+      # count at zero. Registry dependencies are unaffected (cargo caps
+      # their lints).
+      - name: Rust tests (src-tauri + tests-standalone)
+        env:
+          RUSTFLAGS: -D warnings
+        run: |
+          cargo test --manifest-path src-tauri/Cargo.toml --features static-media --no-fail-fast
+          cargo test --manifest-path src-tauri/tests-standalone/Cargo.toml
+
+  # Windows on Arm: the `web` and `rust` gates again, on the platform whose
+  # paths, shells and linker the Linux jobs never see. Setup mirrors
+  # release.yml's windows-11-arm row. One command per step: pwsh reports only
+  # the last command's exit code.
+  windows-arm-web:
+    runs-on: windows-11-arm
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v5
+        with:
+          version: 9
+
+      - name: Setup Node 20
+        uses: actions/setup-node@v5
+        with:
+          node-version: 20
+          cache: pnpm
+
+      # The story gate and two vitest cases run `bash` and `sh`. System32 has a
+      # `bash` of its own (the WSL launcher), so Git's bin must come first.
+      - name: Put Git's bash and sh first on PATH
+        shell: pwsh
+        run: |
+          $bin = 'C:\Program Files\Git\bin'
+          if (-not (Test-Path "$bin\sh.exe")) { Write-Error "sh.exe not found in $bin"; exit 1 }
+          $bin >> $env:GITHUB_PATH
+
+      - name: Install pnpm dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Type check (svelte-check)
+        run: pnpm check
+
+      - name: Unit tests (vitest)
+        run: pnpm test
+
+      - name: Story gate (compile + lint + playthrough + strict ink audit)
+        run: pnpm test:stories
+
+  windows-arm-rust:
+    runs-on: windows-11-arm
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-pc-windows-msvc
+
+      - name: Rust build cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            ./src-tauri -> target
+            ./src-tauri/tests-standalone -> target
+
+      - name: Read pinned FFmpeg version
+        id: ffmpeg_ver
+        shell: bash
+        run: echo "version=$(cat src-tauri/FFMPEG_VERSION | tr -d '[:space:]')" >> $GITHUB_OUTPUT
+
+      # Same key as release.yml, so the two workflows share the entry.
+      - name: Cache vendored FFmpeg
+        uses: actions/cache@v5
+        with:
+          path: src-tauri/vendor/ffmpeg-aarch64-pc-windows-msvc
+          key: ffmpeg-aarch64-pc-windows-msvc-${{ steps.ffmpeg_ver.outputs.version }}-${{ hashFiles('scripts/build-ffmpeg.sh') }}
+
+      - name: Setup MSVC dev environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: arm64
+
+      - name: Setup MSYS2
+        id: msys2
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MSYS
+          path-type: inherit
+          install: make diffutils perl git mingw-w64-clang-aarch64-pkgconf
+
+      - name: Build vendored FFmpeg (MSVC via MSYS2)
+        shell: msys2 {0}
+        run: |
+          # coreutils' link.exe shadows MSVC's linker inside MSYS2 — remove it.
+          rm -f /usr/bin/link.exe
+          ./scripts/build-ffmpeg.sh
+          echo "PKG_CONFIG_PATH=$(cygpath -m "$PWD/src-tauri/vendor/ffmpeg-aarch64-pc-windows-msvc/lib/pkgconfig")" >> "$GITHUB_ENV"
+
+      # What scripts/build-windows.ps1 sets for a local build: MSYS2's native
+      # pkgconf, and the Visual Studio Clang (libclang for bindgen, clang.exe
+      # for ring).
+      - name: Point cargo at pkg-config and Clang
+        shell: pwsh
+        run: |
+          $pc = Join-Path '${{ steps.msys2.outputs.msys2-location }}' 'clangarm64\bin\pkg-config.exe'
+          if (-not (Test-Path $pc)) { Write-Error "pkg-config not found at $pc"; exit 1 }
+          "PKG_CONFIG=$pc" >> $env:GITHUB_ENV
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vs = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.ARM64 -property installationPath
+          if (-not $vs) { Write-Error 'No Visual Studio with Microsoft.VisualStudio.Component.VC.Tools.ARM64'; exit 1 }
+          $llvm = Join-Path $vs 'VC\Tools\Llvm\ARM64\bin'
+          if (-not (Test-Path "$llvm\libclang.dll")) { Write-Error "libclang.dll not found in $llvm - add the VS component Microsoft.VisualStudio.Component.VC.Llvm.Clang"; exit 1 }
+          "LIBCLANG_PATH=$llvm" >> $env:GITHUB_ENV
+          $llvm >> $env:GITHUB_PATH
+
+      - name: Rust tests (src-tauri)
+        env:
+          RUSTFLAGS: -D warnings
+        run: cargo test --manifest-path src-tauri/Cargo.toml --features static-media --no-fail-fast
+
+      - name: Rust tests (tests-standalone)
+        env:
+          RUSTFLAGS: -D warnings
+        run: cargo test --manifest-path src-tauri/tests-standalone/Cargo.toml
+
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v5
+        with:
+          version: 9
+
+      - name: Setup Node 20
+        uses: actions/setup-node@v5
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust build cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri/checker -> target'
+
+      - name: Install mdBook
+        uses: taiki-e/install-action@v2
+        with:
+          tool: mdbook
+
+      - name: Install pnpm dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build the authoring-kit site
+        run: pnpm docs:build
+
+      - name: Offline search smoke (index built, content indexed)
+        run: |
+          test -f authoring-kit/book/index.html
+          grep -l "input_var" authoring-kit/book/searchindex-*.js
+
+      - name: Checker bundle freshness (scripts/build-checker.sh committed)
+        run: |
+          scripts/build-checker.sh
+          git diff --exit-code src-tauri/checker/js/bundle.js
+
+      - name: Checker crate tests (all stories pass strict under QuickJS)
+        run: cargo test --release --manifest-path src-tauri/checker/Cargo.toml
+
+      - name: Binary-vs-TS parity sweep (byte-identical --json over the corpus)
+        run: |
+          cargo build --release --manifest-path src-tauri/checker/Cargo.toml --bin agentic-ink
+          scripts/checker-parity.sh

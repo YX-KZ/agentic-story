@@ -1,0 +1,1 @@
+VAR visits = 0

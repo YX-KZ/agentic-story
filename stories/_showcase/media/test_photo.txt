@@ -1,0 +1,2 @@
+test, photo, basic, blue
+A simple test photograph. Solid blue color for exact filename loading verification.

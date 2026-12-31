@@ -1,0 +1,355 @@
+/**
+ * Overlay system — single source of truth for where on-screen overlays sit,
+ * how they stack, and how they compact down.
+ *
+ * Loaded once (import in src/routes/+layout.svelte). Everything here is global
+ * (`:root` custom properties + a couple of reusable utility classes), so both
+ * the StoryPlayer subtree and the +layout subtree obey the same scale.
+ *
+ * FOUR responsibilities:
+ *   1. Z-index scale  — named tokens, the real
+ *      numbers that were once scattered through components.
+ *   2. Corner insets + compaction switches — safe-area-aware, driven live by
+ *      aspect ratio / viewport size / pointer capability (no JS).
+ *   3. `.corner-rail` — flex stacks anchored to each corner. Drop widgets in as
+ *      flow children and they stack with a gap instead of overlapping. Adding a
+ *      new corner overlay never re-introduces the overlap bug.
+ *   4. Word-wheel sizing + open-state suppression — the wheel spans two z tiers
+ *      and suppresses the HUD tier while open, so both ends of that contract
+ *      live here rather than half in WordWheel.svelte and half in HudActionBar.
+ *
+ * Active "which device is in use right
+ * now" lives in src/lib/stores/inputModality.ts (writes data-input-method on
+ * <html>); this file handles device *capability* (pointer:coarse) only.
+ */
+
+:root {
+  /* ---- 1. Z-index scale (low → high) ---------------------------------- */
+  --z-background: 0;          /* background pattern / solid fill */
+  --z-media: 10;             /* image / video layer */
+  --z-metronome-flash: 18;   /* full-screen beat edge-glow (below corner widgets) */
+  --z-screen-flash: 18;      /* ~ screen_flash() color pulse (same glow tier) */
+  --z-game: 20;              /* JS game container (future) */
+  --z-wheel: 30;             /* word wheel, COLLAPSED hint state */
+  --z-text: 40;              /* dialogue / text box */
+  --z-qte: 45;               /* QTE cluster: 45 backdrop / +1 overlay / +2 fail-flash */
+  --z-hints: 50;             /* controller hints (future) */
+  --z-hud: 60;               /* HUD action bar */
+  --z-hud-toast: 61;         /* HUD toast (above the bar) */
+  --z-wheel-scrim: 62;       /* open-wheel backdrop — above the HUD tier */
+  --z-wheel-open: 63;        /* word wheel, OPEN — below --z-corner so ≡ / timers stay reachable */
+  --z-corner: 70;            /* corner rail body: timer, metronome pip, transient widgets */
+  --z-corner-persistent: 80; /* exit ✕ / future hamburger — top of the corner tier */
+  --z-traffic-lights: 85;    /* transparency indicator (when shown) */
+  --z-overlay-panel: 90;     /* Settings / Model Manager full-screen panels */
+  --z-modal: 95;             /* confirm dialogs */
+  --z-pane: 100;             /* transparency slide-in pane (covers the ✕ when open) */
+  --z-banner: 110;           /* warning banner (must beat the pane); image-indexing bar */
+  --z-analysis-dialog: 120;  /* media-analysis modal (top of everything) */
+
+  /* ---- 2. Corner insets + compaction switches ------------------------- */
+  /* max(1rem, env(...)) keeps rails clear of notches / rounded corners / home
+     indicators automatically. Requires viewport-fit=cover (see src/app.html);
+     where unsupported the env() term is 0 and the 1rem floor applies. */
+  --overlay-inset-top: max(1rem, env(safe-area-inset-top));
+  --overlay-inset-right: max(1rem, env(safe-area-inset-right));
+  --overlay-inset-bottom: max(1rem, env(safe-area-inset-bottom));
+  --overlay-inset-left: max(1rem, env(safe-area-inset-left));
+
+  --overlay-gap: 0.75rem;          /* spacing between stacked rail children */
+  --overlay-traffic-display: flex; /* compaction switch: traffic-light indicator */
+  --exit-button-size: 40px;        /* exit ✕ footprint; floored for touch below */
+
+  /* Allowance a corner reserves above flow content for the persistent ✕, used
+     by self-positioned widgets that aren't routed into the top-right rail
+     (e.g. TimerOverlay's bottom-right variant clearing the controls pill).
+     Replaces the old magic `4rem` paddings. */
+  --exit-button-allowance: calc(var(--exit-button-size) + var(--overlay-gap));
+
+  /* Image-indexing strip pinned to the window top (IndexingBar.svelte);
+     +layout pads the page by this much while it shows. */
+  --indexing-bar-height: 1.5rem;
+
+  /* ---- 4. Word wheel --------------------------- */
+  /* ONE knob per axis. The wheel's SVG viewBox is fixed at 200 user units, so
+     sizing the container IS sizing the text — every label/number font size
+     scales with --wheel-size automatically, no separate font token needed.
+
+     Phone default is 70vw, NOT full width: a wheel spanning edge to edge can't
+     be worked one-handed — the far rim is past where a thumb reaches and every
+     wedge is a long sweep away. Capping it keeps the ring inside thumb range,
+     frees the right-hand strip, and loosens clampWheelAnchor so a long-press
+     summon can sit nearer where the thumb actually landed. It costs type size. The landscape/TV override is below. */
+  --wheel-size: min(70vw, 62vh);
+  /* User scale (Settings > Word Wheel) multiplies the responsive size rather
+     than replacing it, so a preference survives every viewport. */
+  --wheel-size-effective: calc(var(--wheel-size) * var(--user-wheel-scale, 1));
+  /* Where the OPEN wheel's center sits — the same left anchor at every size, so
+     the wheel always grows rightward from a fixed edge. This needed a compact
+     special case only while the phone wheel was full width, where left-anchoring
+     would have hung the right edge off-screen. */
+  --wheel-open-left: calc(
+    var(--overlay-inset-left) + var(--wheel-size-effective) / 2
+  );
+  /* The idle left-edge hint. A FRACTION of the open size, so it grows with the
+     wheel — but the hint is an affordance marker, not content, so it's tuned to
+     land near the old fixed ~100px rather than at a proportional 0.3 (which
+     would be a 210px blob on a 1080p screen). First thing to re-judge on the
+     TV — /wheel-tester has the slider. */
+  --wheel-collapsed-scale: 0.2;
+  /* Tuned on hardware (2026-08-04). Near-transparent: the open wheel is big
+     enough to carry its own focus, so the scrim is there to CATCH THE CLICK
+     more than to dim. It still blocks. */
+  --wheel-scrim-alpha: 0.05;
+  --wheel-scrim-blur: 0px;
+}
+
+/* Landscape / desktop / TV: up to half the width, capped by height so the
+   wheel's lower edge stays clear of the text box. Deliberately the exact
+   inverse of the compaction query below — the two can never disagree. */
+@media (min-aspect-ratio: 1/1) and (min-width: 601px) and (min-height: 481px) {
+  :root {
+    --wheel-size: min(50vw, 66vh);
+  }
+}
+
+/* Touch: the collapsed hint is the ONLY tap-to-open affordance (there is no
+   hover), and at 0.2 it lands around 72px on a phone — under the 44px-per-axis
+   floor once you account for it being a ring at the screen edge. Bump it so the
+   hint is a real target; it's still unmistakably the small state. */
+@media (pointer: coarse), (hover: none) {
+  :root {
+    --wheel-collapsed-scale: 0.3;
+  }
+}
+
+/* First CSS consumer of data-input-method (src/lib/stores/inputModality.ts).
+   Controller/touch/TV get the big wheel; a mouse user — sitting close, with a
+   pointer that can hit a small target — gets something less intrusive.
+   NOTE: the intended design is a corner LIST rather than a
+   radial wheel for mouse. That's still unbuilt; this is the interim
+   compromise, not a replacement for it. */
+:root[data-input-method="mouse"] {
+  --wheel-size: min(34vw, 52vh);
+}
+
+/* Portrait OR genuinely cramped window → compact. Two signals feed the SAME
+   tokens so corners tighten whenever room is short by *either* measure:
+   aspect ratio or short-side size (small floating / split-screen
+   windows that are still landscape). Live, re-evaluated on every resize. */
+@media (max-aspect-ratio: 1/1), (max-height: 480px), (max-width: 600px) {
+  :root {
+    --overlay-gap: 0.5rem;
+    --overlay-traffic-display: none; /* phones/cramped excluded */
+    --exit-button-size: 34px;
+  }
+}
+
+/* Ultrawide (21:9 / unfolded) → larger right inset so nothing hugs the extreme edge. */
+@media (min-aspect-ratio: 2/1) {
+  :root {
+    --overlay-inset-right: max(2rem, env(safe-area-inset-right));
+  }
+}
+
+/* Touch *capability* (coarse pointer / no hover): floor the ✕ at a 44px touch
+   target. Listed last so it wins over the compaction shrink above on a touch
+   phone — visual compaction must never make quit untappable. (This is device
+   capability; the active last-used device is data-input-method, see store.) */
+@media (pointer: coarse), (hover: none) {
+  :root {
+    --exit-button-size: 44px;
+  }
+}
+
+/* ---- 3. Corner rails ------------------------------------------------- */
+/* A flex column anchored to one corner. Children stack with --overlay-gap and
+   never overlap — order in markup = stacking order down/up from the corner.
+   `position: absolute` anchors to the nearest positioned ancestor (e.g.
+   .story-player); for a viewport-anchored rail give the element position:fixed
+   in addition.
+
+   The rail is click-through (pointer-events:none) so the strip it covers stays
+   tap-to-advance. INTERACTIVE children opt back in with `pointer-events:auto`
+   in their own CSS (e.g. the hamburger menu); passive status widgets (metronome pip,
+   timer) stay none so taps fall through to the media beneath. */
+.corner-rail {
+  position: absolute;
+  z-index: var(--z-corner);
+  display: flex;
+  flex-direction: column;
+  gap: var(--overlay-gap);
+  pointer-events: none;
+}
+
+.corner-rail.corner-top-right {
+  top: var(--overlay-inset-top);
+  right: var(--overlay-inset-right);
+  align-items: flex-end;
+}
+.corner-rail.corner-top-left {
+  top: var(--overlay-inset-top);
+  left: var(--overlay-inset-left);
+  align-items: flex-start;
+}
+.corner-rail.corner-bottom-right {
+  bottom: var(--overlay-inset-bottom);
+  right: var(--overlay-inset-right);
+  align-items: flex-end;
+}
+.corner-rail.corner-bottom-left {
+  bottom: var(--overlay-inset-bottom);
+  left: var(--overlay-inset-left);
+  align-items: flex-start;
+}
+
+/* Reserved corner slots (no markup yet). When these affordances are built they drop into these
+   rails and inherit the same z-tokens / insets / compaction with zero re-tuning:
+     • .corner-bottom-left  → mobile input toggles 🎤 / ⌨️
+     • .corner-bottom-right → mobile menu ≡ + controller hints
+   Reserved here intentionally; rendering them is a later pass. */
+
+/* Hide-UI mode. Space toggles `.is-ui-hidden` on the
+   story player (see uiVisibilityStore.ts). STORY chrome rendered inside
+   .story-player hides here; the text layer hides in StoryPlayer.svelte
+   (visibility-based, to keep scroll state). Deliberately NOT hidden:
+   • the hamburger menu (the corner rail stays; its timer/pip children hide
+     via their own selectors below) — a mouse/touch way back out of hide-UI
+     (the menu's "Hide UI" entry), so a user who forgot the Space binding is
+     never stranded;
+   • the transparency pane + traffic lights (TransparencyPane.svelte) —
+     hiding the transparency surface would read as the app concealing its
+     activity.
+   The metronome edge flash intentionally stays (gameplay feedback, not
+   chrome). */
+.story-player.is-ui-hidden .hud-rail,
+.story-player.is-ui-hidden .timer-overlay,
+.story-player.is-ui-hidden .metronome-pip {
+  display: none;
+}
+
+/* Word wheel open. The HUD bar and the wheel were
+   fighting for the same left-center strip — the bar (--z-hud) simply painted
+   over the wheel (--z-wheel), which is the bug this pass fixes. Rather than
+   shuffling the bar into a corner, it steps aside: every enabled HUD action is
+   ALREADY placed on the wheel as a `kind: "hud"` segment (wheel.ts
+   assembleWheelSegments step 4), so the bar is redundant exactly while the
+   wheel is open. Suppression lives here, not in the components, because it's a
+   cross-component contract — same reason the hide-UI block above does.
+
+   Visual only: the KEYBOARD half of the collision (both bind bare digits on
+   window) is gated in HudActionBar via `inputSuppressed`, which follows the
+   wheel being MOUNTED rather than open — WordWheel's listener is live the
+   whole time it's mounted, so a collapsed wheel double-fires too. */
+.story-player.wheel-open .hud-action-bar,
+.story-player.wheel-open .hud-toast-container {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---- 4. HUD rail ------------------------------ */
+/* ONE positioned wrapper for the HUD action bar AND its toasts, so toasts
+   always sit against the bar instead of a guessed offset. StoryPlayer picks
+   the mode with resolveHudPlacement (src/lib/player/hudPlacement.ts) and
+   sets `--hud-top` for the column. The rail is click-through; the bar opts
+   back in (pointer-events:auto in HudActionBar), toasts stay none. */
+.story-player > .hud-rail {
+  position: absolute;
+  z-index: var(--z-hud);
+  display: flex;
+  gap: var(--overlay-gap);
+  pointer-events: none;
+}
+
+/* Column: left edge; vertically centred until measured, then a px top that
+   only ratchets upward. Toasts sit to its right. */
+.hud-rail.hud-mode-column {
+  left: var(--overlay-inset-left);
+  top: 50%;
+  transform: translateY(-50%);
+  flex-direction: row;
+  align-items: center;
+}
+.hud-rail.hud-mode-column.hud-placed {
+  top: var(--hud-top);
+  transform: none;
+  /* Enabled only once placed, so the swap from the 50% fallback to px
+     can't animate; afterwards a push-up is a visible 200ms slide. */
+  transition: top 0.2s ease;
+}
+
+/* Top row: one line from the left inset to just before the top-right corner
+   rail (exit ✕ / timers). Toasts drop below the row. */
+.hud-rail.hud-mode-top-row {
+  top: var(--overlay-inset-top);
+  left: var(--overlay-inset-left);
+  right: calc(var(--overlay-inset-right) + var(--exit-button-size) + var(--overlay-gap));
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+/* Phone bottom row: a full-width strip; the text layer sits on top of it
+   (padding below), so nothing is ever covered. Toasts go top-centre — over
+   the media, never over the text box. */
+.hud-rail.hud-mode-bottom-row {
+  left: max(0.5rem, env(safe-area-inset-left));
+  right: max(0.5rem, env(safe-area-inset-right));
+  bottom: max(0.5rem, env(safe-area-inset-bottom));
+  flex-direction: column;
+}
+.hud-rail.hud-mode-bottom-row .hud-toast-container {
+  position: fixed;
+  top: var(--overlay-inset-top);
+  left: 50%;
+  transform: translateX(-50%);
+  align-items: center;
+}
+.story-player.hud-mode-bottom-row .text-layer {
+  padding-bottom: calc(0.5rem + var(--hud-bottom-row-height, 3.5rem) + max(0.5rem, env(safe-area-inset-bottom)));
+}
+
+:root[data-reduce-motion] .hud-rail.hud-mode-column.hud-placed {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hud-rail.hud-mode-column.hud-placed {
+    transition: none;
+  }
+}
+
+/* Shared indeterminate bar while saved model data is being checked. The
+   segment is 25% of the track, so 300% translation reaches its far edge. */
+.download-resuming {
+  animation: download-resume-sweep 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes download-resume-sweep {
+  from { transform: translateX(0); }
+  to { transform: translateX(300%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .download-resuming {
+    animation: none;
+    transform: translateX(150%);
+  }
+}
+
+/* ---- 5. Controller highlight -------------------------------------------------- */
+/* The one navigator ($lib/input/padNavigator) lights whatever it is on with
+   .pad-focus — launcher, story player, dialogs, panels, later game.js DOM.
+   Painted ONLY while the controller is the active input (inputModality
+   mirrors it onto <html>), so mouse and touch users never see it — moving
+   the mouse hides it. A value control A put into adjust mode (slider,
+   number field, dropdown: the D-pad changes its value) gets a warmer,
+   thicker ring so the mode is unmistakable. */
+:root[data-input-method="controller"] .pad-focus {
+  outline: 3px solid #88c0d0;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px rgba(136, 192, 208, 0.25);
+  border-radius: 10px;
+}
+:root[data-input-method="controller"] .pad-focus.pad-adjusting {
+  outline: 4px solid #ebcb8b;
+  box-shadow: 0 0 0 7px rgba(235, 203, 139, 0.3);
+}

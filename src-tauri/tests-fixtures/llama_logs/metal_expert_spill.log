@@ -1,0 +1,159 @@
+### 26B-A4B Q4_K_M — sim 8 GB card (7200 MiB free) — KV q8_0
+--model <REPO>/models/gemma-4-26B-A4B-it-UD-Q4_K_M.gguf --port 52220 --host 127.0.0.1 --ctx-size 57344 --batch-size 512 --ubatch-size 512 --parallel 7 --no-kv-unified --cache-ram 0 --cont-batching --fit on --cache-prompt --reasoning off -lv 4 -ctk q8_0 -ctv q8_0 --fit-target 46907
+
+0.00.071.114 I ggml_metal_device_init: recommendedMaxWorkingSetSize  = 55662.79 MB
+0.00.073.347 I common_params_fit_impl: getting device memory data for initial parameters:
+0.00.507.639 I common_params_fit_impl: projected to use 18374 MiB of device memory vs. 53083 MiB of free device memory
+0.00.507.643 I common_params_fit_impl: cannot meet free memory target of 46907 MiB, need to reduce device memory by 12197 MiB
+0.00.507.643 I common_params_fit_impl: context size set by user to 57344 -> no change
+0.00.507.653 I common_params_fit_impl: getting device memory data with all MoE tensors moved to system memory:
+0.00.946.005 I common_params_fit_impl: with only dense weights in device memory there is a total surplus of 1491 MiB
+0.00.946.010 I common_params_fit_impl: id=0, target=6176 MiB
+0.01.380.840 I common_params_fit_impl: memory for test allocation by device:
+0.01.380.845 I common_params_fit_impl: id=0, n_layer= 0, n_part= 0, overflow_type=4, mem=   281 MiB
+0.01.380.846 I common_params_fit_impl: filling dense-only layers back-to-front:
+0.01.873.829 I common_params_fit_impl: memory for test allocation by device:
+0.01.873.836 I common_params_fit_impl: id=0, n_layer=31, n_part=30, overflow_type=4, mem=  5138 MiB
+0.01.873.838 I common_params_fit_impl: set ngl_per_device[0].n_layer=31
+0.01.873.838 I common_params_fit_impl:   - MTL0 (Apple M1 Ultra): 31 layers,   5138 MiB used,  47944 MiB free
+0.01.873.839 I common_params_fit_impl: converting dense-only layers to full layers and filling them front-to-back with overflow to next device/system memory:
+0.02.303.365 I common_params_fit_impl: memory for test allocation by device:
+0.02.303.371 I common_params_fit_impl: id=0, n_layer=31, n_part= 0, overflow_type=4, mem= 18374 MiB
+0.02.799.440 I common_params_fit_impl: memory for test allocation by device:
+0.02.799.444 I common_params_fit_impl: id=0, n_layer=31, n_part=28, overflow_type=4, mem=  6046 MiB
+0.02.799.446 I common_params_fit_impl: set ngl_per_device[0].(n_layer, n_part)=(31, 28), id_dense_start=0
+0.03.293.903 I common_params_fit_impl: memory for test allocation by device:
+0.03.293.908 I common_params_fit_impl: id=0, n_layer=31, n_part=27, overflow_type=4, mem=  6500 MiB
+0.03.293.910 I common_params_fit_impl: set ngl_per_device_high[0].(n_layer, n_part)=(31, 27), id_dense_start_high=0
+0.03.293.911 I common_params_fit_impl: trying to fit one extra layer with overflow_type=LAYER_FRACTION_UP
+0.03.773.496 I common_params_fit_impl: memory for test allocation by device:
+0.03.773.501 I common_params_fit_impl: id=0, n_layer=31, n_part=28, overflow_type=2, mem=  6032 MiB
+0.03.773.503 I common_params_fit_impl: set ngl_per_device[0].(n_layer, n_part, overflow_type)=(31, 28, UP), id_dense_start=0
+0.03.773.503 I common_params_fit_impl: trying to fit one extra layer with overflow_type=LAYER_FRACTION_GATE
+0.04.257.332 I common_params_fit_impl: memory for test allocation by device:
+0.04.257.337 I common_params_fit_impl: id=0, n_layer=31, n_part=28, overflow_type=3, mem=  6312 MiB
+0.04.257.339 I common_params_fit_impl:   - MTL0 (Apple M1 Ultra): 31 layers (28 overflowing),   6032 MiB used,  47050 MiB free
+0.04.257.340 I common_fit_params: successfully fit params to free device memory
+0.04.257.342 I common_fit_params: fitting params to free memory took 4.18 seconds
+0.04.441.858 I llama_prepare_model_devices: using device MTL0 (Apple M1 Ultra) (unknown id) - 53083 MiB free
+0.04.639.435 I load_tensors: loading model tensors, this can take a while... (load_mode = mmap)
+0.05.422.541 I load_tensors: offloaded 31/31 layers to GPU
+0.05.422.542 I load_tensors:   CPU_Mapped model buffer size =   748.00 MiB
+0.05.422.543 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.05.422.543 I load_tensors:   CPU_Mapped model buffer size =     1.39 MiB
+0.05.422.543 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.05.422.544 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.05.422.544 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.05.422.544 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.05.422.544 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.05.422.545 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.05.422.545 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.05.422.545 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.05.422.545 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.05.422.546 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.05.422.546 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.05.422.546 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.05.422.546 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.05.422.547 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.05.422.547 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.05.422.547 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.05.422.547 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.05.422.548 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.05.422.548 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.05.422.548 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.05.422.548 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.05.422.549 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.05.422.549 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.05.422.549 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.05.422.549 I load_tensors:   CPU_Mapped model buffer size =   181.50 MiB
+0.05.422.550 I load_tensors:   CPU_Mapped model buffer size =     0.00 MiB
+0.05.422.551 I load_tensors:   CPU_REPACK model buffer size =  7619.93 MiB
+0.05.422.551 I load_tensors:  MTL0_Mapped model buffer size =  1256.31 MiB
+0.05.422.552 I load_tensors:  MTL0_Mapped model buffer size =   508.35 MiB
+0.05.422.552 I load_tensors:  MTL0_Mapped model buffer size =   508.35 MiB
+0.05.422.552 I load_tensors:  MTL0_Mapped model buffer size =    35.13 MiB
+0.05.422.552 I load_tensors:  MTL0_Mapped model buffer size =     6.04 MiB
+0.05.422.553 I load_tensors:  MTL0_Mapped model buffer size =    41.16 MiB
+0.05.422.553 I load_tensors:  MTL0_Mapped model buffer size =     7.41 MiB
+0.05.422.553 I load_tensors:  MTL0_Mapped model buffer size =     6.04 MiB
+0.05.422.553 I load_tensors:  MTL0_Mapped model buffer size =    55.77 MiB
+0.05.422.554 I load_tensors:  MTL0_Mapped model buffer size =     7.41 MiB
+0.05.422.554 I load_tensors:  MTL0_Mapped model buffer size =     6.04 MiB
+0.05.422.554 I load_tensors:  MTL0_Mapped model buffer size =    41.16 MiB
+0.05.422.554 I load_tensors:  MTL0_Mapped model buffer size =     7.41 MiB
+0.05.422.555 I load_tensors:  MTL0_Mapped model buffer size =     6.04 MiB
+0.05.422.555 I load_tensors:  MTL0_Mapped model buffer size =    41.16 MiB
+0.05.422.555 I load_tensors:  MTL0_Mapped model buffer size =     7.41 MiB
+0.05.422.555 I load_tensors:  MTL0_Mapped model buffer size =     6.04 MiB
+0.05.422.556 I load_tensors:  MTL0_Mapped model buffer size =    41.16 MiB
+0.05.422.556 I load_tensors:  MTL0_Mapped model buffer size =     7.41 MiB
+0.05.422.556 I load_tensors:  MTL0_Mapped model buffer size =     6.04 MiB
+0.05.422.556 I load_tensors:  MTL0_Mapped model buffer size =    41.16 MiB
+0.05.422.557 I load_tensors:  MTL0_Mapped model buffer size =     7.41 MiB
+0.05.422.557 I load_tensors:  MTL0_Mapped model buffer size =     6.04 MiB
+0.05.422.557 I load_tensors:  MTL0_Mapped model buffer size =    41.16 MiB
+0.05.422.557 I load_tensors:  MTL0_Mapped model buffer size =     7.41 MiB
+0.05.422.558 I load_tensors:  MTL0_Mapped model buffer size =     6.04 MiB
+0.05.422.558 I load_tensors:  MTL0_Mapped model buffer size =    55.77 MiB
+0.05.422.558 I load_tensors:  MTL0_Mapped model buffer size =     7.41 MiB
+0.05.422.558 I load_tensors:  MTL0_Mapped model buffer size =     6.04 MiB
+0.05.422.558 I load_tensors:  MTL0_Mapped model buffer size =    41.16 MiB
+0.05.422.559 I load_tensors:  MTL0_Mapped model buffer size =     7.41 MiB
+0.05.422.559 I load_tensors:  MTL0_Mapped model buffer size =     6.04 MiB
+0.05.422.559 I load_tensors:  MTL0_Mapped model buffer size =    41.16 MiB
+0.05.422.559 I load_tensors:  MTL0_Mapped model buffer size =     7.41 MiB
+0.05.422.560 I load_tensors:  MTL0_Mapped model buffer size =     6.04 MiB
+0.05.422.560 I load_tensors:  MTL0_Mapped model buffer size =    41.16 MiB
+0.05.422.560 I load_tensors:  MTL0_Mapped model buffer size =     7.41 MiB
+0.05.422.560 I load_tensors:  MTL0_Mapped model buffer size =     6.04 MiB
+0.05.422.561 I load_tensors:  MTL0_Mapped model buffer size =    41.16 MiB
+0.05.422.561 I load_tensors:  MTL0_Mapped model buffer size =     7.41 MiB
+0.05.422.561 I load_tensors:  MTL0_Mapped model buffer size =     6.04 MiB
+0.05.422.561 I load_tensors:  MTL0_Mapped model buffer size =    41.16 MiB
+0.05.422.562 I load_tensors:  MTL0_Mapped model buffer size =     7.41 MiB
+0.05.422.562 I load_tensors:  MTL0_Mapped model buffer size =     6.04 MiB
+0.05.422.562 I load_tensors:  MTL0_Mapped model buffer size =    55.77 MiB
+0.05.422.562 I load_tensors:  MTL0_Mapped model buffer size =     7.41 MiB
+0.05.422.562 I load_tensors:  MTL0_Mapped model buffer size =     6.04 MiB
+0.05.422.563 I load_tensors:  MTL0_Mapped model buffer size =    41.16 MiB
+0.05.422.563 I load_tensors:  MTL0_Mapped model buffer size =     7.41 MiB
+0.05.422.563 I load_tensors:  MTL0_Mapped model buffer size =     6.04 MiB
+0.05.422.563 I load_tensors:  MTL0_Mapped model buffer size =    41.16 MiB
+0.05.422.564 I load_tensors:  MTL0_Mapped model buffer size =     7.41 MiB
+0.05.422.564 I load_tensors:  MTL0_Mapped model buffer size =     6.04 MiB
+0.05.422.564 I load_tensors:  MTL0_Mapped model buffer size =    41.16 MiB
+0.05.422.564 I load_tensors:  MTL0_Mapped model buffer size =     7.41 MiB
+0.05.422.565 I load_tensors:  MTL0_Mapped model buffer size =     6.04 MiB
+0.05.422.565 I load_tensors:  MTL0_Mapped model buffer size =    41.16 MiB
+0.05.422.565 I load_tensors:  MTL0_Mapped model buffer size =     7.41 MiB
+0.05.422.570 I load_tensors:  MTL0_Mapped model buffer size =     6.04 MiB
+0.05.422.570 I load_tensors:  MTL0_Mapped model buffer size =    41.16 MiB
+0.05.422.570 I load_tensors:  MTL0_Mapped model buffer size =     7.41 MiB
+0.05.422.570 I load_tensors:  MTL0_Mapped model buffer size =     6.04 MiB
+0.05.422.571 I load_tensors:  MTL0_Mapped model buffer size =    55.77 MiB
+0.05.422.571 I load_tensors:  MTL0_Mapped model buffer size =     7.41 MiB
+0.05.422.571 I load_tensors:  MTL0_Mapped model buffer size =     6.04 MiB
+0.05.422.571 I load_tensors:  MTL0_Mapped model buffer size =    41.16 MiB
+0.05.422.572 I load_tensors:  MTL0_Mapped model buffer size =     7.41 MiB
+0.05.422.572 I load_tensors:  MTL0_Mapped model buffer size =     6.04 MiB
+0.05.422.572 I load_tensors:  MTL0_Mapped model buffer size =    41.16 MiB
+0.05.422.572 I load_tensors:  MTL0_Mapped model buffer size =     7.41 MiB
+0.05.422.573 I load_tensors:  MTL0_Mapped model buffer size =     6.04 MiB
+0.05.422.573 I load_tensors:  MTL0_Mapped model buffer size =    41.16 MiB
+0.05.422.573 I load_tensors:  MTL0_Mapped model buffer size =     7.41 MiB
+0.05.422.573 I load_tensors:  MTL0_Mapped model buffer size =     6.04 MiB
+0.05.422.573 I load_tensors:  MTL0_Mapped model buffer size =    41.16 MiB
+0.05.422.574 I load_tensors:  MTL0_Mapped model buffer size =     7.41 MiB
+0.05.422.574 I load_tensors:  MTL0_Mapped model buffer size =     6.04 MiB
+0.05.422.574 I load_tensors:  MTL0_Mapped model buffer size =    41.16 MiB
+0.05.422.574 I load_tensors:  MTL0_Mapped model buffer size =     7.41 MiB
+0.05.422.575 I load_tensors:  MTL0_Mapped model buffer size =     6.04 MiB
+0.05.422.575 I load_tensors:  MTL0_Mapped model buffer size =    55.77 MiB
+0.05.422.575 I load_tensors:  MTL0_Mapped model buffer size =     7.41 MiB
+0.05.422.575 I load_tensors:  MTL0_Mapped model buffer size =     6.04 MiB
+0.05.422.576 I load_tensors:  MTL0_Mapped model buffer size =     0.05 MiB
+0.14.114.482 I llama_context:        CPU  output buffer size =     7.00 MiB
+0.14.132.787 I llama_kv_cache:       MTL0 KV buffer size =   595.00 MiB
+0.14.195.375 I llama_kv_cache:       MTL0 KV buffer size =  1115.62 MiB
+0.14.276.276 I sched_reserve:       MTL0 compute buffer size =   515.22 MiB
+0.14.276.283 I sched_reserve:        CPU compute buffer size =    44.31 MiB

@@ -1,0 +1,3356 @@
+{
+  "apiVersion": "2.0",
+  "entries": [
+    {
+      "id": "tag:speaker",
+      "name": "# speaker:",
+      "file": "reference/tags/speaker.md",
+      "keywords": [
+        "who is talking",
+        "set the speaking character",
+        "character says the dialogue"
+      ],
+      "related": [
+        "tag:beat",
+        "tag:room",
+        "block:characters"
+      ]
+    },
+    {
+      "id": "tag:type",
+      "name": "# type:",
+      "file": "reference/tags/type.md",
+      "keywords": [
+        "conversation or monologue",
+        "dialogue mode",
+        "character talks to themselves",
+        "long speech"
+      ],
+      "related": [
+        "tag:speaker",
+        "tag:max_statements",
+        "tag:mark"
+      ]
+    },
+    {
+      "id": "tag:max_exchanges",
+      "name": "# max_exchanges:",
+      "file": "reference/tags/max_exchanges.md",
+      "keywords": [
+        "how many replies before choices",
+        "limit conversation length",
+        "speak once then stop",
+        "character says one line"
+      ],
+      "related": [
+        "tag:show_choices",
+        "tag:after_exchanges",
+        "tag:exchanges_aware",
+        "concept:dialogue-scenes"
+      ]
+    },
+    {
+      "id": "tag:max_statements",
+      "name": "# max_statements:",
+      "file": "reference/tags/max_statements.md",
+      "keywords": [
+        "monologue length",
+        "statements per beat",
+        "how many lines in a speech"
+      ],
+      "related": [
+        "tag:type",
+        "tag:mark",
+        "tag:words",
+        "diag:monologue-plan-overflow"
+      ]
+    },
+    {
+      "id": "tag:max_interrupts",
+      "name": "# max_interrupts:",
+      "file": "reference/tags/max_interrupts.md",
+      "keywords": [
+        "let the player interrupt",
+        "interject during a speech",
+        "interrupt budget",
+        "cut in"
+      ],
+      "related": [
+        "tag:on_interrupt",
+        "tag:type",
+        "diag:interrupt-handler-without-budget"
+      ]
+    },
+    {
+      "id": "tag:words",
+      "name": "# words:",
+      "file": "reference/tags/words.md",
+      "keywords": [
+        "statement length",
+        "words per statement",
+        "short punchy lines",
+        "keep the speech terse"
+      ],
+      "related": [
+        "tag:mark",
+        "tag:max_statements"
+      ]
+    },
+    {
+      "id": "tag:gap",
+      "name": "# gap:",
+      "file": "reference/tags/gap.md",
+      "keywords": [
+        "auto advance monologue",
+        "seconds between lines",
+        "dramatic pause",
+        "timed speech",
+        "no tap to continue"
+      ],
+      "related": [
+        "tag:mark",
+        "tag:type",
+        "diag:bad-gap-value",
+        "recipe:planned-monologue"
+      ]
+    },
+    {
+      "id": "tag:show_choices",
+      "name": "# show_choices:",
+      "file": "reference/tags/show_choices.md",
+      "keywords": [
+        "when do choices appear",
+        "hide choices during conversation",
+        "choices after talking"
+      ],
+      "related": [
+        "tag:max_exchanges",
+        "tag:goal_choice"
+      ]
+    },
+    {
+      "id": "tag:input",
+      "name": "# input:",
+      "file": "reference/tags/input.md",
+      "keywords": [
+        "disable typing",
+        "block player input",
+        "wheel only input",
+        "free text on or off"
+      ],
+      "related": [
+        "tag:input_var",
+        "fn:dialogue_text",
+        "tag:wheel"
+      ]
+    },
+    {
+      "id": "tag:room",
+      "name": "# room:",
+      "file": "reference/tags/room.md",
+      "keywords": [
+        "who is present in the scene",
+        "characters in the room",
+        "who witnesses this scene"
+      ],
+      "related": [
+        "tag:speaker",
+        "tag:interjections",
+        "concept:memory-system"
+      ]
+    },
+    {
+      "id": "tag:addressing",
+      "name": "# addressing:",
+      "file": "reference/tags/addressing.md",
+      "keywords": [
+        "hide the To selector",
+        "lock who the player talks to"
+      ],
+      "related": [
+        "tag:room"
+      ]
+    },
+    {
+      "id": "tag:interjections",
+      "name": "# interjections:",
+      "file": "reference/tags/interjections.md",
+      "keywords": [
+        "bystanders interrupt",
+        "other characters chime in",
+        "turn off interruptions"
+      ],
+      "related": [
+        "family:interjection_topics_",
+        "tag:room"
+      ]
+    },
+    {
+      "id": "tag:no_memory",
+      "name": "# no_memory:",
+      "file": "reference/tags/memory-scope.md",
+      "keywords": [
+        "flashback without memory",
+        "cutscene characters should not remember",
+        "tutorial scene not stored",
+        "fake dialogue becomes real memory"
+      ],
+      "related": [
+        "tag:memory_scope",
+        "tag:memory_store",
+        "concept:memory-system",
+        "recipe:flashback-without-memory"
+      ]
+    },
+    {
+      "id": "tag:memory_scope",
+      "name": "# memory_scope:",
+      "file": "reference/tags/memory-scope.md",
+      "keywords": [
+        "what can characters recall",
+        "limit memory to this story",
+        "cross story memories"
+      ],
+      "related": [
+        "tag:no_memory",
+        "tag:memory_recall",
+        "concept:memory-system"
+      ]
+    },
+    {
+      "id": "tag:memory_store",
+      "name": "# memory_store:",
+      "file": "reference/tags/memory-scope.md",
+      "keywords": [
+        "scene not saved to memory",
+        "recall works but nothing stored"
+      ],
+      "related": [
+        "tag:no_memory",
+        "tag:memory_scope"
+      ]
+    },
+    {
+      "id": "tag:memory_horizon",
+      "name": "# memory_horizon:",
+      "file": "reference/tags/memory-scope.md",
+      "keywords": [
+        "new chapter boundary",
+        "playthrough boundary marker"
+      ],
+      "related": [
+        "tag:memory_scope",
+        "concept:memory-system"
+      ]
+    },
+    {
+      "id": "tag:memory_event",
+      "name": "# memory_event:",
+      "file": "reference/tags/memory_event.md",
+      "keywords": [
+        "make characters remember this moment",
+        "mark an important event",
+        "memorable victory",
+        "store a milestone characters bring up later"
+      ],
+      "related": [
+        "tag:memory_recall",
+        "tag:room",
+        "concept:memory-system",
+        "recipe:memorable-moment"
+      ]
+    },
+    {
+      "id": "tag:memory_recall",
+      "name": "# memory_recall:",
+      "file": "reference/tags/memory_recall.md",
+      "keywords": [
+        "character brings up a past event",
+        "recall a memory in dialogue",
+        "remember last session",
+        "greet returning player with a memory"
+      ],
+      "related": [
+        "tag:memory_event",
+        "tag:memory_scope",
+        "concept:memory-system",
+        "recipe:memorable-moment"
+      ]
+    },
+    {
+      "id": "tag:no_image_context",
+      "name": "# no_image_context:",
+      "file": "reference/tags/no_image_context.md",
+      "keywords": [
+        "character describes the image wrongly",
+        "stop talking about the picture"
+      ],
+      "related": [
+        "tag:media"
+      ]
+    },
+    {
+      "id": "tag:beat",
+      "name": "# beat:",
+      "file": "reference/tags/beat.md",
+      "keywords": [
+        "direct what the character says",
+        "scene direction for one line",
+        "generated dialogue prompt",
+        "make the character talk about"
+      ],
+      "related": [
+        "tag:speaker",
+        "tag:goal",
+        "family:beat_",
+        "concept:dialogue-scenes"
+      ]
+    },
+    {
+      "id": "tag:goal",
+      "name": "# goal:",
+      "file": "reference/tags/goal.md",
+      "keywords": [
+        "conversation goal",
+        "detect when the player persuades",
+        "end conversation when achieved"
+      ],
+      "related": [
+        "tag:goal_choice",
+        "tag:on_reply",
+        "tag:beat",
+        "concept:dialogue-scenes"
+      ]
+    },
+    {
+      "id": "tag:goal_choice",
+      "name": "# goal_choice:",
+      "file": "reference/tags/goal_choice.md",
+      "keywords": [
+        "reveal a choice when goal reached",
+        "unlock choice by talking"
+      ],
+      "related": [
+        "tag:goal",
+        "tag:show_choices"
+      ]
+    },
+    {
+      "id": "tag:after_exchanges",
+      "name": "# after_exchanges:",
+      "file": "reference/tags/after_exchanges.md",
+      "keywords": [
+        "auto advance after talking",
+        "move on after N replies"
+      ],
+      "related": [
+        "tag:max_exchanges",
+        "tag:exchanges_aware"
+      ]
+    },
+    {
+      "id": "tag:exchanges_aware",
+      "name": "# exchanges_aware:",
+      "file": "reference/tags/exchanges_aware.md",
+      "keywords": [
+        "how many tries left",
+        "last chance",
+        "count the player's replies",
+        "character knows the clock is ticking",
+        "one more shot"
+      ],
+      "related": [
+        "tag:max_exchanges",
+        "tag:after_exchanges",
+        "concept:dialogue-scenes"
+      ]
+    },
+    {
+      "id": "tag:on_reply",
+      "name": "# on_reply:",
+      "file": "reference/tags/on_reply.md",
+      "keywords": [
+        "open conversation with goals",
+        "listen for what the player says",
+        "multiple goals in one conversation",
+        "react when the player compliments or insults",
+        "intent triggers a scene",
+        "director controls a free conversation",
+        "answer questions about items",
+        "lore on demand",
+        "reveal information when the player asks",
+        "keep facts out of the prompt until needed"
+      ],
+      "related": [
+        "tag:option",
+        "tag:max_exchanges",
+        "tag:after_exchanges",
+        "tag:goal",
+        "tag:decide",
+        "diag:reply-decide-without-options",
+        "diag:reply-goal-unknown-target",
+        "diag:reply-decide-without-conversation",
+        "recipe:conversation-goals",
+        "concept:dialogue-scenes"
+      ]
+    },
+    {
+      "id": "tag:input_var",
+      "name": "# input_var:",
+      "file": "reference/tags/input_var.md",
+      "keywords": [
+        "capture typed input",
+        "ask the player a question and store the answer",
+        "save what the player types",
+        "ask for a name",
+        "text input into variable"
+      ],
+      "related": [
+        "var:_player_name",
+        "tag:decide",
+        "concept:persistence",
+        "recipe:capture-player-name"
+      ]
+    },
+    {
+      "id": "tag:mark",
+      "name": "# mark:",
+      "file": "reference/tags/mark.md",
+      "keywords": [
+        "monologue outline",
+        "speech structure",
+        "talking points",
+        "say this exactly",
+        "verbatim line",
+        "scripted line in a speech",
+        "build up to a line"
+      ],
+      "related": [
+        "tag:type",
+        "tag:max_statements",
+        "tag:words",
+        "tag:gap",
+        "tag:on_interrupt",
+        "diag:mark-without-monologue",
+        "diag:mark-bracket-syntax",
+        "recipe:planned-monologue"
+      ]
+    },
+    {
+      "id": "tag:on_goal",
+      "name": "# on_goal:",
+      "file": "reference/tags/on_goal.md",
+      "keywords": [
+        "password ends the speech",
+        "goal during a monologue",
+        "stop the monologue when the player says the thing"
+      ],
+      "related": [
+        "tag:goal",
+        "tag:on_interrupt",
+        "tag:max_interrupts",
+        "diag:on-goal-without-goal"
+      ]
+    },
+    {
+      "id": "tag:on_interrupt",
+      "name": "# on_interrupt:",
+      "file": "reference/tags/on_interrupt.md",
+      "keywords": [
+        "what happens when the player interrupts",
+        "branch on an interjection",
+        "interrogation",
+        "respond to an interruption and continue",
+        "classify an outburst"
+      ],
+      "related": [
+        "tag:max_interrupts",
+        "tag:option",
+        "tag:input_var",
+        "tag:on_goal",
+        "tag:decide",
+        "diag:interrupt-decide-without-options",
+        "diag:monologue-divert-unknown-knot",
+        "recipe:planned-monologue"
+      ]
+    },
+    {
+      "id": "tag:stat",
+      "name": "# stat:",
+      "file": "reference/tags/stat.md",
+      "keywords": [
+        "change a character stat",
+        "raise standing",
+        "relationship points",
+        "custom stat like drunkenness",
+        "add points to a character"
+      ],
+      "related": [
+        "tag:llm_scoring",
+        "concept:relationship-stats",
+        "concept:persistence",
+        "recipe:custom-stats"
+      ]
+    },
+    {
+      "id": "tag:llm_scoring",
+      "name": "# llm_scoring:",
+      "file": "reference/tags/scoring.md",
+      "keywords": [
+        "score the conversation",
+        "judge how the player did",
+        "grade persuasion",
+        "points for roleplay"
+      ],
+      "related": [
+        "tag:score_hints",
+        "tag:score_var",
+        "tag:standing_target",
+        "recipe:llm-scored-persuasion"
+      ]
+    },
+    {
+      "id": "tag:score_hints",
+      "name": "# score_hints:",
+      "file": "reference/tags/scoring.md",
+      "keywords": [
+        "guide the scoring judge",
+        "what counts as success"
+      ],
+      "related": [
+        "tag:llm_scoring"
+      ]
+    },
+    {
+      "id": "tag:score_var",
+      "name": "# score_var:",
+      "file": "reference/tags/scoring.md",
+      "keywords": [
+        "store the score in a variable",
+        "points into ink variable"
+      ],
+      "related": [
+        "tag:llm_scoring",
+        "tag:score_range"
+      ]
+    },
+    {
+      "id": "tag:score_range",
+      "name": "# score_range:",
+      "file": "reference/tags/scoring.md",
+      "keywords": [
+        "score bounds",
+        "score from 0 to 10"
+      ],
+      "related": [
+        "tag:score_var"
+      ]
+    },
+    {
+      "id": "tag:standing_target",
+      "name": "# standing_target:",
+      "file": "reference/tags/scoring.md",
+      "keywords": [
+        "conversation changes relationship",
+        "judged standing change",
+        "let how the player talks affect standing"
+      ],
+      "related": [
+        "tag:llm_scoring",
+        "tag:stat",
+        "concept:relationship-stats"
+      ]
+    },
+    {
+      "id": "tag:trait_observer",
+      "name": "# trait_observer:",
+      "file": "reference/tags/scoring.md",
+      "keywords": [
+        "character observes player traits",
+        "personality observation"
+      ],
+      "related": [
+        "tag:llm_scoring",
+        "tag:stat"
+      ]
+    },
+    {
+      "id": "tag:score_hidden",
+      "name": "# score_hidden:",
+      "file": "reference/tags/scoring.md",
+      "keywords": [
+        "hide the score change",
+        "secret scoring"
+      ],
+      "related": [
+        "tag:llm_scoring"
+      ]
+    },
+    {
+      "id": "tag:score_label",
+      "name": "# score_label:",
+      "file": "reference/tags/scoring.md",
+      "keywords": [
+        "name the score toast",
+        "label the points popup"
+      ],
+      "related": [
+        "tag:llm_scoring"
+      ]
+    },
+    {
+      "id": "tag:decide",
+      "name": "# decide:",
+      "file": "reference/tags/decide.md",
+      "keywords": [
+        "branch on what the player typed",
+        "classify free text",
+        "route typed input to knots",
+        "understand player intent"
+      ],
+      "related": [
+        "tag:input_var",
+        "diag:decide-without-options",
+        "recipe:route-typed-input"
+      ]
+    },
+    {
+      "id": "tag:decide_var",
+      "name": "# decide_var:",
+      "file": "reference/tags/decide.md",
+      "keywords": [
+        "store which option won",
+        "decision result variable"
+      ],
+      "related": [
+        "tag:decide",
+        "diag:decide-var-same-knot"
+      ]
+    },
+    {
+      "id": "tag:option",
+      "name": "# option:",
+      "file": "reference/tags/decide.md",
+      "keywords": [
+        "decide option branch",
+        "classification case",
+        "conversation goal"
+      ],
+      "related": [
+        "tag:decide",
+        "tag:on_reply"
+      ]
+    },
+    {
+      "id": "tag:media",
+      "name": "# media:",
+      "file": "reference/tags/media.md",
+      "keywords": [
+        "show an image",
+        "change the picture",
+        "display a photo matching the scene",
+        "semantic image search",
+        "play a video"
+      ],
+      "related": [
+        "tag:shot",
+        "fn:media",
+        "fn:media_video",
+        "tag:media_transition",
+        "concept:media-selection",
+        "recipe:right-image-for-the-moment"
+      ]
+    },
+    {
+      "id": "tag:shot",
+      "name": "# shot:",
+      "file": "reference/tags/shot.md",
+      "keywords": [
+        "pick image matching the dialogue",
+        "expression matches the mood",
+        "auto select character image"
+      ],
+      "related": [
+        "tag:media",
+        "tag:outfit",
+        "tag:media_per_line"
+      ]
+    },
+    {
+      "id": "tag:media_per_line",
+      "name": "# media_per_line:",
+      "file": "reference/tags/media_per_line.md",
+      "keywords": [
+        "image changes every line",
+        "reaction picks the picture",
+        "expression drives the image",
+        "portrait follows the mood",
+        "talking head"
+      ],
+      "related": [
+        "tag:shot",
+        "tag:media",
+        "tag:media_count",
+        "recipe:right-image-for-the-moment"
+      ]
+    },
+    {
+      "id": "tag:media_next",
+      "name": "# media_next:",
+      "file": "reference/tags/media-cycle.md",
+      "keywords": [
+        "next image in folder",
+        "cycle images forward"
+      ],
+      "related": [
+        "fn:media_next",
+        "tag:media",
+        "concept:media-selection"
+      ]
+    },
+    {
+      "id": "tag:media_prev",
+      "name": "# media_prev:",
+      "file": "reference/tags/media-cycle.md",
+      "keywords": [
+        "previous image",
+        "cycle images backward"
+      ],
+      "related": [
+        "fn:media_prev"
+      ]
+    },
+    {
+      "id": "tag:media_random",
+      "name": "# media_random:",
+      "file": "reference/tags/media-cycle.md",
+      "keywords": [
+        "random image from folder",
+        "shuffle pictures"
+      ],
+      "related": [
+        "fn:media_random",
+        "concept:media-selection"
+      ]
+    },
+    {
+      "id": "tag:media_transition",
+      "name": "# media_transition:",
+      "file": "reference/tags/media-options.md",
+      "keywords": [
+        "fade between images",
+        "crossfade transition"
+      ],
+      "related": [
+        "tag:media"
+      ]
+    },
+    {
+      "id": "tag:media_effect",
+      "name": "# media_effect:",
+      "file": "reference/tags/media-options.md",
+      "keywords": [
+        "image effect",
+        "visual filter on media",
+        "black and white",
+        "blur the picture",
+        "flashback look",
+        "combine effects"
+      ],
+      "related": [
+        "tag:media"
+      ]
+    },
+    {
+      "id": "tag:media_loop",
+      "name": "# media_loop:",
+      "file": "reference/tags/media-options.md",
+      "keywords": [
+        "loop the video",
+        "repeat video segment"
+      ],
+      "related": [
+        "tag:media",
+        "tag:media_start",
+        "fn:media_video"
+      ]
+    },
+    {
+      "id": "tag:media_start",
+      "name": "# media_start:",
+      "file": "reference/tags/media-options.md",
+      "keywords": [
+        "video start time",
+        "play video from timestamp"
+      ],
+      "related": [
+        "tag:media_end",
+        "tag:media_loop"
+      ]
+    },
+    {
+      "id": "tag:media_end",
+      "name": "# media_end:",
+      "file": "reference/tags/media-options.md",
+      "keywords": [
+        "video end time",
+        "stop video at timestamp"
+      ],
+      "related": [
+        "tag:media_start"
+      ]
+    },
+    {
+      "id": "tag:media_persistent",
+      "name": "# media_persistent:",
+      "file": "reference/tags/media-options.md",
+      "keywords": [
+        "keep image across scenes",
+        "image stays on knot change"
+      ],
+      "related": [
+        "tag:media",
+        "fn:clear_media"
+      ]
+    },
+    {
+      "id": "tag:media_threshold",
+      "name": "# media_threshold:",
+      "file": "reference/tags/media-options.md",
+      "keywords": [
+        "image match confidence",
+        "minimum similarity for image"
+      ],
+      "related": [
+        "tag:media"
+      ]
+    },
+    {
+      "id": "tag:media_not",
+      "name": "# media_not:",
+      "file": "reference/tags/media-options.md",
+      "keywords": [
+        "exclude images",
+        "avoid matching certain pictures"
+      ],
+      "related": [
+        "tag:media"
+      ]
+    },
+    {
+      "id": "tag:media_from",
+      "name": "# media_from:",
+      "file": "reference/tags/media-options.md",
+      "keywords": [
+        "search a specific folder",
+        "image from character folder",
+        "story subfolder media"
+      ],
+      "related": [
+        "tag:media",
+        "diag:bad-path"
+      ]
+    },
+    {
+      "id": "tag:media_type",
+      "name": "# media_type:",
+      "file": "reference/tags/media-options.md",
+      "keywords": [
+        "images only or videos only",
+        "restrict media kind"
+      ],
+      "related": [
+        "tag:media",
+        "fn:media_video"
+      ]
+    },
+    {
+      "id": "tag:media_fit",
+      "name": "# media_fit:",
+      "file": "reference/tags/media-options.md",
+      "keywords": [
+        "image scaling",
+        "cover or contain fit"
+      ],
+      "related": [
+        "tag:media"
+      ]
+    },
+    {
+      "id": "tag:timer",
+      "name": "# timer:",
+      "file": "reference/tags/timer.md",
+      "keywords": [
+        "countdown timer",
+        "time limit on a choice",
+        "auto advance after seconds",
+        "timed challenge"
+      ],
+      "related": [
+        "tag:timer_fail",
+        "tag:timer_idle",
+        "fn:timer_cancel",
+        "recipe:timed-challenge"
+      ]
+    },
+    {
+      "id": "tag:timer_idle",
+      "name": "# timer_idle:",
+      "file": "reference/tags/timer_idle.md",
+      "keywords": [
+        "player idle too long",
+        "silence timer",
+        "prompt after no input"
+      ],
+      "related": [
+        "tag:timer",
+        "diag:bad-timer-idle-value"
+      ]
+    },
+    {
+      "id": "tag:timer_scope",
+      "name": "# timer_scope:",
+      "file": "reference/tags/timer-options.md",
+      "keywords": [
+        "timer survives knot change",
+        "stop timer on scene exit"
+      ],
+      "related": [
+        "tag:timer"
+      ]
+    },
+    {
+      "id": "tag:timer_duration",
+      "name": "# timer_duration:",
+      "file": "reference/tags/timer-options.md",
+      "keywords": [
+        "timer length",
+        "how long the countdown runs"
+      ],
+      "related": [
+        "tag:timer"
+      ]
+    },
+    {
+      "id": "tag:timer_fail",
+      "name": "# timer_fail:",
+      "file": "reference/tags/timer-options.md",
+      "keywords": [
+        "what happens when time runs out",
+        "timeout divert"
+      ],
+      "related": [
+        "tag:timer"
+      ]
+    },
+    {
+      "id": "tag:timer_stop",
+      "name": "# timer_stop:",
+      "file": "reference/tags/timer-options.md",
+      "keywords": [
+        "cancel the countdown via tag",
+        "stop the timer with a tag"
+      ],
+      "related": [
+        "tag:timer",
+        "fn:timer_stop"
+      ]
+    },
+    {
+      "id": "tag:timer_style",
+      "name": "# timer_style:",
+      "file": "reference/tags/timer-options.md",
+      "keywords": [
+        "timer appearance",
+        "bar or ring countdown"
+      ],
+      "related": [
+        "tag:timer"
+      ]
+    },
+    {
+      "id": "tag:timer_visible",
+      "name": "# timer_visible:",
+      "file": "reference/tags/timer-options.md",
+      "keywords": [
+        "hidden timer",
+        "invisible countdown"
+      ],
+      "related": [
+        "tag:timer"
+      ]
+    },
+    {
+      "id": "tag:timer_warning",
+      "name": "# timer_warning:",
+      "file": "reference/tags/timer-options.md",
+      "keywords": [
+        "timer warning sound",
+        "alert when almost out of time"
+      ],
+      "related": [
+        "tag:timer",
+        "tag:sfx"
+      ]
+    },
+    {
+      "id": "tag:timer_urgency",
+      "name": "# timer_urgency:",
+      "file": "reference/tags/timer-options.md",
+      "keywords": [
+        "timer urgency effects",
+        "countdown panic escalation"
+      ],
+      "related": [
+        "tag:timer"
+      ]
+    },
+    {
+      "id": "tag:timer_position",
+      "name": "# timer_position:",
+      "file": "reference/tags/timer-options.md",
+      "keywords": [
+        "where the timer shows on screen",
+        "move the countdown display"
+      ],
+      "related": [
+        "tag:timer"
+      ]
+    },
+    {
+      "id": "tag:metronome_bpm",
+      "name": "# metronome_bpm:",
+      "file": "reference/tags/metronome.md",
+      "keywords": [
+        "rhythm beat",
+        "metronome tempo",
+        "music timing game"
+      ],
+      "related": [
+        "fn:metronome_set_bpm",
+        "tag:metronome_stop"
+      ]
+    },
+    {
+      "id": "tag:metronome_sound",
+      "name": "# metronome_sound:",
+      "file": "reference/tags/metronome.md",
+      "keywords": [
+        "metronome click sound",
+        "change the beat sound"
+      ],
+      "related": [
+        "tag:metronome_bpm"
+      ]
+    },
+    {
+      "id": "tag:metronome_beats",
+      "name": "# metronome_beats:",
+      "file": "reference/tags/metronome.md",
+      "keywords": [
+        "beats per measure",
+        "accent beat"
+      ],
+      "related": [
+        "tag:metronome_bpm"
+      ]
+    },
+    {
+      "id": "tag:metronome_duration",
+      "name": "# metronome_duration:",
+      "file": "reference/tags/metronome.md",
+      "keywords": [
+        "metronome run length",
+        "how long the beat plays"
+      ],
+      "related": [
+        "tag:metronome_bpm"
+      ]
+    },
+    {
+      "id": "tag:metronome_stop",
+      "name": "# metronome_stop:",
+      "file": "reference/tags/metronome.md",
+      "keywords": [
+        "stop the metronome",
+        "end the rhythm section"
+      ],
+      "related": [
+        "tag:metronome_bpm",
+        "fn:metronome_stop"
+      ]
+    },
+    {
+      "id": "tag:qte_attempts",
+      "name": "# qte_attempts:",
+      "file": "reference/tags/qte.md",
+      "keywords": [
+        "quick time event retries",
+        "how many tries"
+      ],
+      "related": [
+        "fn:qte_prompt",
+        "recipe:quick-time-events"
+      ]
+    },
+    {
+      "id": "tag:qte_time_penalty",
+      "name": "# qte_time_penalty:",
+      "file": "reference/tags/qte.md",
+      "keywords": [
+        "failed qte costs time",
+        "lose seconds on failure"
+      ],
+      "related": [
+        "fn:qte_prompt"
+      ]
+    },
+    {
+      "id": "tag:qte_fail_effect",
+      "name": "# qte_fail_effect:",
+      "file": "reference/tags/qte.md",
+      "keywords": [
+        "screen effect on qte fail",
+        "shake on missed press"
+      ],
+      "related": [
+        "fn:qte_prompt",
+        "fn:screen_shake"
+      ]
+    },
+    {
+      "id": "tag:sfx",
+      "name": "# sfx:",
+      "file": "reference/tags/sfx.md",
+      "keywords": [
+        "play a sound effect",
+        "sound on this line"
+      ],
+      "related": [
+        "tag:timer_warning"
+      ]
+    },
+    {
+      "id": "tag:hud_action",
+      "name": "# hud_action:",
+      "file": "reference/tags/hud.md",
+      "keywords": [
+        "persistent side button",
+        "inventory button",
+        "action the player can always press"
+      ],
+      "related": [
+        "fn:hud_route",
+        "tag:hud_uses",
+        "concept:hud-buttons"
+      ]
+    },
+    {
+      "id": "tag:hud_disable",
+      "name": "# hud_disable:",
+      "file": "reference/tags/hud.md",
+      "keywords": [
+        "grey out a hud button",
+        "disable a side button",
+        "disable several buttons at once"
+      ],
+      "related": [
+        "tag:hud_action",
+        "tag:hud_enable",
+        "tag:hud_cooldown"
+      ]
+    },
+    {
+      "id": "tag:hud_enable",
+      "name": "# hud_enable:",
+      "file": "reference/tags/hud.md",
+      "keywords": [
+        "re-enable a hud button",
+        "turn a side button back on",
+        "enable several buttons at once"
+      ],
+      "related": [
+        "tag:hud_action",
+        "tag:hud_disable"
+      ]
+    },
+    {
+      "id": "tag:hud_cooldown",
+      "name": "# hud_cooldown:",
+      "file": "reference/tags/hud.md",
+      "keywords": [
+        "cooldown on a button",
+        "stop the player spamming a button",
+        "rate limit a hud button",
+        "lock a button for a few seconds",
+        "button recharge",
+        "can't press again for N seconds"
+      ],
+      "related": [
+        "tag:hud_action",
+        "tag:hud_uses",
+        "tag:hud_disable"
+      ]
+    },
+    {
+      "id": "tag:hud_clear",
+      "name": "# hud_clear:",
+      "file": "reference/tags/hud.md",
+      "keywords": [
+        "remove all hud buttons",
+        "clear the side buttons"
+      ],
+      "related": [
+        "tag:hud_action"
+      ]
+    },
+    {
+      "id": "tag:hud_uses",
+      "name": "# hud_uses:",
+      "file": "reference/tags/hud.md",
+      "keywords": [
+        "limited use button",
+        "button with charges"
+      ],
+      "related": [
+        "tag:hud_action"
+      ]
+    },
+    {
+      "id": "tag:hud_output",
+      "name": "# hud_output:",
+      "file": "reference/tags/hud.md",
+      "keywords": [
+        "hud action result routing",
+        "where hud results go"
+      ],
+      "related": [
+        "tag:hud_action"
+      ]
+    },
+    {
+      "id": "tag:outfit",
+      "name": "# outfit:",
+      "file": "reference/tags/outfit.md",
+      "keywords": [
+        "change character clothes",
+        "wear an outfit",
+        "character appearance state"
+      ],
+      "related": [
+        "tag:outfit_series",
+        "tag:outfit_request",
+        "tag:outfit_menu",
+        "concept:character-outfits",
+        "concept:media-selection",
+        "recipe:outfits-and-transitions"
+      ]
+    },
+    {
+      "id": "tag:outfit_for",
+      "name": "# outfit_for:",
+      "file": "reference/tags/outfit.md",
+      "keywords": [
+        "outfit for a specific character slot",
+        "dress a particular character"
+      ],
+      "related": [
+        "tag:outfit"
+      ]
+    },
+    {
+      "id": "tag:outfit_not",
+      "name": "# outfit_not:",
+      "file": "reference/tags/outfit.md",
+      "keywords": [
+        "exclude outfit from search",
+        "never match this outfit"
+      ],
+      "related": [
+        "tag:outfit"
+      ]
+    },
+    {
+      "id": "tag:outfit_request",
+      "name": "# outfit_request:",
+      "file": "reference/tags/outfit-request.md",
+      "keywords": [
+        "player asks character to change clothes",
+        "resolve a clothing request",
+        "request an activity outfit"
+      ],
+      "related": [
+        "tag:on_unresolved",
+        "tag:outfit",
+        "tag:outfit_menu",
+        "diag:outfit-request-without-unresolved"
+      ]
+    },
+    {
+      "id": "tag:outfit_request_for",
+      "name": "# outfit_request_for:",
+      "file": "reference/tags/outfit-request.md",
+      "keywords": [
+        "outfit request target slot",
+        "which character the request is for"
+      ],
+      "related": [
+        "tag:outfit_request"
+      ]
+    },
+    {
+      "id": "tag:on_unresolved",
+      "name": "# on_unresolved:",
+      "file": "reference/tags/outfit-request.md",
+      "keywords": [
+        "clarify an ambiguous request",
+        "fallback when request fails"
+      ],
+      "related": [
+        "tag:outfit_request"
+      ]
+    },
+    {
+      "id": "tag:outfit_menu",
+      "name": "# outfit_menu:",
+      "file": "reference/tags/outfit-menu.md",
+      "keywords": [
+        "let the player pick an outfit from a list",
+        "outfit dropdown menu",
+        "selection list of outfits with thumbnails"
+      ],
+      "related": [
+        "tag:outfit_menu_for",
+        "tag:outfit",
+        "tag:outfit_request",
+        "tag:outfit_series",
+        "diag:outfit-menu-var-same-knot",
+        "diag:outfit-hardcoded"
+      ]
+    },
+    {
+      "id": "tag:outfit_menu_for",
+      "name": "# outfit_menu_for:",
+      "file": "reference/tags/outfit-menu.md",
+      "keywords": [
+        "outfit menu target slot",
+        "which character the menu lists"
+      ],
+      "related": [
+        "tag:outfit_menu"
+      ]
+    },
+    {
+      "id": "tag:outfit_series",
+      "name": "# outfit_series:",
+      "file": "reference/tags/outfit.md",
+      "keywords": [
+        "outfit with numbered stages",
+        "progressive outfit states"
+      ],
+      "related": [
+        "tag:outfit",
+        "tag:outfit_transition",
+        "concept:character-outfits",
+        "diag:outfit-hardcoded"
+      ]
+    },
+    {
+      "id": "tag:outfit_transition",
+      "name": "# outfit_transition:",
+      "file": "reference/tags/outfit.md",
+      "keywords": [
+        "outfit change animation knot",
+        "transition between outfit stages"
+      ],
+      "related": [
+        "tag:outfit_series",
+        "diag:transition-knot-exit"
+      ]
+    },
+    {
+      "id": "tag:theme",
+      "name": "# theme:",
+      "file": "reference/tags/theme.md",
+      "keywords": [
+        "change ui colors",
+        "story visual theme",
+        "dark mood styling"
+      ],
+      "related": [
+        "block:themes",
+        "diag:undeclared-theme"
+      ]
+    },
+    {
+      "id": "tag:wheel",
+      "name": "# wheel:",
+      "file": "reference/tags/wheel.md",
+      "keywords": [
+        "word wheel",
+        "radial choice menu",
+        "dialogue wheel preset",
+        "controller friendly choices"
+      ],
+      "related": [
+        "block:wheels",
+        "tag:input",
+        "diag:undeclared-wheel"
+      ]
+    },
+    {
+      "id": "tag:wheel_slot",
+      "name": "# wheel_slot:",
+      "file": "reference/tags/wheel.md",
+      "keywords": [
+        "pin a choice to a wheel position",
+        "put this choice on the right side"
+      ],
+      "related": [
+        "tag:wheel",
+        "diag:wheel-slot-misplaced"
+      ]
+    },
+    {
+      "id": "tag:wheel_x",
+      "name": "# wheel_x:",
+      "file": "reference/tags/wheel.md",
+      "keywords": [
+        "wheel axis label horizontal",
+        "name the wheel x axis"
+      ],
+      "related": [
+        "tag:wheel"
+      ]
+    },
+    {
+      "id": "tag:wheel_y",
+      "name": "# wheel_y:",
+      "file": "reference/tags/wheel.md",
+      "keywords": [
+        "wheel axis label vertical",
+        "name the wheel y axis"
+      ],
+      "related": [
+        "tag:wheel"
+      ]
+    },
+    {
+      "id": "tag:wheel_up",
+      "name": "# wheel_up:",
+      "file": "reference/tags/wheel.md",
+      "keywords": [
+        "wheel position up",
+        "top wheel option"
+      ],
+      "related": [
+        "tag:wheel"
+      ]
+    },
+    {
+      "id": "tag:wheel_up_right",
+      "name": "# wheel_up_right:",
+      "file": "reference/tags/wheel.md",
+      "keywords": [
+        "wheel position up right",
+        "upper right wheel option"
+      ],
+      "related": [
+        "tag:wheel"
+      ]
+    },
+    {
+      "id": "tag:wheel_right",
+      "name": "# wheel_right:",
+      "file": "reference/tags/wheel.md",
+      "keywords": [
+        "wheel position right",
+        "right wheel option"
+      ],
+      "related": [
+        "tag:wheel"
+      ]
+    },
+    {
+      "id": "tag:wheel_down_right",
+      "name": "# wheel_down_right:",
+      "file": "reference/tags/wheel.md",
+      "keywords": [
+        "wheel position down right",
+        "lower right wheel option"
+      ],
+      "related": [
+        "tag:wheel"
+      ]
+    },
+    {
+      "id": "tag:wheel_down",
+      "name": "# wheel_down:",
+      "file": "reference/tags/wheel.md",
+      "keywords": [
+        "wheel position down",
+        "bottom wheel option"
+      ],
+      "related": [
+        "tag:wheel"
+      ]
+    },
+    {
+      "id": "tag:wheel_down_left",
+      "name": "# wheel_down_left:",
+      "file": "reference/tags/wheel.md",
+      "keywords": [
+        "wheel position down left",
+        "lower left wheel option"
+      ],
+      "related": [
+        "tag:wheel"
+      ]
+    },
+    {
+      "id": "tag:wheel_left",
+      "name": "# wheel_left:",
+      "file": "reference/tags/wheel.md",
+      "keywords": [
+        "wheel position left",
+        "left wheel option"
+      ],
+      "related": [
+        "tag:wheel"
+      ]
+    },
+    {
+      "id": "tag:wheel_up_left",
+      "name": "# wheel_up_left:",
+      "file": "reference/tags/wheel.md",
+      "keywords": [
+        "wheel position up left",
+        "upper left wheel option"
+      ],
+      "related": [
+        "tag:wheel"
+      ]
+    },
+    {
+      "id": "tag:wheel_mood",
+      "name": "# wheel_mood:",
+      "file": "reference/tags/wheel.md",
+      "keywords": [
+        "wheel mood coloring",
+        "tone tint on wheel options"
+      ],
+      "related": [
+        "tag:wheel"
+      ]
+    },
+    {
+      "id": "tag:wheel_mode",
+      "name": "# wheel_mode:",
+      "file": "reference/tags/wheel.md",
+      "keywords": [
+        "wheel fill mode",
+        "how wheel options are generated"
+      ],
+      "related": [
+        "tag:wheel"
+      ]
+    },
+    {
+      "id": "tag:wheel_options",
+      "name": "# wheel_options:",
+      "file": "reference/tags/wheel.md",
+      "keywords": [
+        "wheel option count",
+        "how many wheel entries"
+      ],
+      "related": [
+        "tag:wheel"
+      ]
+    },
+    {
+      "id": "tag:wheel_static",
+      "name": "# wheel_static:",
+      "file": "reference/tags/wheel.md",
+      "keywords": [
+        "wheel without llm fill",
+        "verbatim wheel entries"
+      ],
+      "related": [
+        "tag:wheel"
+      ]
+    },
+    {
+      "id": "tag:wheel_show_axes",
+      "name": "# wheel_show_axes:",
+      "file": "reference/tags/wheel.md",
+      "keywords": [
+        "show wheel axis labels",
+        "display wheel axes"
+      ],
+      "related": [
+        "tag:wheel"
+      ]
+    },
+    {
+      "id": "tag:wheel_color_code",
+      "name": "# wheel_color_code:",
+      "file": "reference/tags/wheel.md",
+      "keywords": [
+        "wheel color coding",
+        "color the wheel choices"
+      ],
+      "related": [
+        "tag:wheel"
+      ]
+    },
+    {
+      "id": "tag:wheel_enabled",
+      "name": "# wheel_enabled:",
+      "file": "reference/tags/wheel.md",
+      "keywords": [
+        "turn the wheel off",
+        "disable the word wheel"
+      ],
+      "related": [
+        "tag:wheel"
+      ]
+    },
+    {
+      "id": "tag:wheel_topics",
+      "name": "# wheel_topics:",
+      "file": "reference/tags/wheel.md",
+      "keywords": [
+        "suggest wheel topics",
+        "wheel conversation subjects"
+      ],
+      "related": [
+        "tag:wheel"
+      ]
+    },
+    {
+      "id": "tag:media_count",
+      "name": "# media_count:",
+      "file": "reference/tags/media_count.md",
+      "keywords": [
+        "more than 7 images",
+        "bigger image pool",
+        "keep N search results",
+        "how many images a search keeps"
+      ],
+      "related": [
+        "tag:media",
+        "tag:media_next",
+        "tag:media_per_line"
+      ]
+    },
+    {
+      "id": "tag:checkpoint",
+      "name": "# checkpoint:",
+      "file": "reference/tags/checkpoint.md",
+      "keywords": [
+        "chapter checkpoint save",
+        "save point the player can return to",
+        "chapter select",
+        "resume from a chapter",
+        "checkpoint before a boss"
+      ],
+      "related": [
+        "tag:death",
+        "diag:checkpoint-empty-label",
+        "diag:checkpoint-duplicate-label",
+        "diag:checkpoint-in-death-knot"
+      ]
+    },
+    {
+      "id": "tag:death",
+      "name": "# death:",
+      "file": "reference/tags/death.md",
+      "keywords": [
+        "game over screen",
+        "player death",
+        "failure state",
+        "kill the player",
+        "restart after dying",
+        "continue from last checkpoint"
+      ],
+      "related": [
+        "tag:death_hint",
+        "tag:checkpoint",
+        "diag:death-missing-end"
+      ]
+    },
+    {
+      "id": "tag:death_hint",
+      "name": "# death_hint:",
+      "file": "reference/tags/death.md",
+      "keywords": [
+        "retry hint on the death screen",
+        "tip after dying"
+      ],
+      "related": [
+        "tag:death",
+        "diag:death-hint-orphan"
+      ]
+    },
+    {
+      "id": "family:beat_",
+      "name": "# beat_<slot>:",
+      "file": "reference/tags/families.md",
+      "keywords": [
+        "direct one character in a group scene",
+        "per character beat"
+      ],
+      "related": [
+        "tag:beat",
+        "tag:room"
+      ]
+    },
+    {
+      "id": "family:direction_",
+      "name": "# direction_<slot>:",
+      "file": "reference/tags/families.md",
+      "keywords": [
+        "standing direction for one character",
+        "secret role brief",
+        "only one character knows"
+      ],
+      "related": [
+        "family:beat_",
+        "concept:dialogue-scenes"
+      ]
+    },
+    {
+      "id": "family:interjection_topics_",
+      "name": "# interjection_topics_<slot>:",
+      "file": "reference/tags/families.md",
+      "keywords": [
+        "what a bystander interrupts about",
+        "per character interruption topics"
+      ],
+      "related": [
+        "tag:interjections"
+      ]
+    },
+    {
+      "id": "fn:media",
+      "name": "media(source)",
+      "file": "reference/functions/media.md",
+      "keywords": [
+        "show image from logic",
+        "media function call"
+      ],
+      "related": [
+        "tag:media",
+        "fn:media_video",
+        "fn:clear_media"
+      ]
+    },
+    {
+      "id": "fn:media_video",
+      "name": "media_video(source)",
+      "file": "reference/functions/media_video.md",
+      "keywords": [
+        "play a video",
+        "show a video clip",
+        "loop a video n times",
+        "only search videos"
+      ],
+      "related": [
+        "fn:media",
+        "tag:media_type",
+        "tag:media_loop"
+      ]
+    },
+    {
+      "id": "fn:clear_media",
+      "name": "clear_media()",
+      "file": "reference/functions/clear_media.md",
+      "keywords": [
+        "remove the image",
+        "blank the screen media"
+      ],
+      "related": [
+        "tag:media_persistent"
+      ]
+    },
+    {
+      "id": "fn:hud_route",
+      "name": "hud_route(target)",
+      "file": "reference/functions/hud_route.md",
+      "keywords": [
+        "hud action jump",
+        "route hud to knot",
+        "leave a loop from a button"
+      ],
+      "related": [
+        "tag:hud_action",
+        "concept:hud-buttons"
+      ]
+    },
+    {
+      "id": "fn:timer_cancel",
+      "name": "timer_cancel()",
+      "file": "reference/functions/timer-control.md",
+      "keywords": [
+        "cancel countdown",
+        "player made it in time"
+      ],
+      "related": [
+        "tag:timer",
+        "fn:timer_stop"
+      ]
+    },
+    {
+      "id": "fn:timer_pause",
+      "name": "timer_pause()",
+      "file": "reference/functions/timer-control.md",
+      "keywords": [
+        "pause the timer",
+        "freeze the countdown"
+      ],
+      "related": [
+        "fn:timer_resume"
+      ]
+    },
+    {
+      "id": "fn:timer_resume",
+      "name": "timer_resume()",
+      "file": "reference/functions/timer-control.md",
+      "keywords": [
+        "resume the timer",
+        "unpause the countdown"
+      ],
+      "related": [
+        "fn:timer_pause"
+      ]
+    },
+    {
+      "id": "fn:timer_stop",
+      "name": "timer_stop()",
+      "file": "reference/functions/timer-control.md",
+      "keywords": [
+        "stop the countdown",
+        "kill the timer from logic"
+      ],
+      "related": [
+        "tag:timer"
+      ]
+    },
+    {
+      "id": "fn:metronome_set_bpm",
+      "name": "metronome_set_bpm(bpm)",
+      "file": "reference/functions/metronome.md",
+      "keywords": [
+        "change tempo",
+        "speed up the beat"
+      ],
+      "related": [
+        "tag:metronome_bpm"
+      ]
+    },
+    {
+      "id": "fn:metronome_stop",
+      "name": "metronome_stop()",
+      "file": "reference/functions/metronome.md",
+      "keywords": [
+        "stop the beat",
+        "end the metronome from logic"
+      ],
+      "related": [
+        "tag:metronome_bpm"
+      ]
+    },
+    {
+      "id": "fn:pacing_pause",
+      "name": "pacing_pause(seconds)",
+      "file": "reference/functions/pacing.md",
+      "keywords": [
+        "dramatic pause",
+        "wait before next line"
+      ],
+      "related": [
+        "fn:pacing_speed"
+      ]
+    },
+    {
+      "id": "fn:pacing_speed",
+      "name": "pacing_speed(speed)",
+      "file": "reference/functions/pacing.md",
+      "keywords": [
+        "text speed",
+        "slow typewriter effect"
+      ],
+      "related": [
+        "fn:pacing_pause"
+      ]
+    },
+    {
+      "id": "fn:qte_prompt",
+      "name": "qte_prompt(action, duration, fail)",
+      "file": "reference/functions/qte.md",
+      "keywords": [
+        "quick time event",
+        "press button in time",
+        "reaction test"
+      ],
+      "related": [
+        "fn:qte_sequence",
+        "fn:qte_mash",
+        "tag:qte_attempts",
+        "recipe:quick-time-events"
+      ]
+    },
+    {
+      "id": "fn:qte_sequence",
+      "name": "qte_sequence(buttons, duration, fail)",
+      "file": "reference/functions/qte.md",
+      "keywords": [
+        "button combo",
+        "sequence challenge"
+      ],
+      "related": [
+        "fn:qte_prompt"
+      ]
+    },
+    {
+      "id": "fn:qte_mash",
+      "name": "qte_mash(button, target, duration, fail)",
+      "file": "reference/functions/qte.md",
+      "keywords": [
+        "button mashing",
+        "rapid press challenge"
+      ],
+      "related": [
+        "fn:qte_prompt"
+      ]
+    },
+    {
+      "id": "fn:qte_choice",
+      "name": "qte_choice(options, duration, fail)",
+      "file": "reference/functions/qte.md",
+      "keywords": [
+        "timed choice",
+        "pick fast"
+      ],
+      "related": [
+        "fn:qte_prompt",
+        "tag:timer"
+      ]
+    },
+    {
+      "id": "fn:dialogue_text",
+      "name": "dialogue_text(prompt)",
+      "file": "reference/functions/dialogue_text.md",
+      "keywords": [
+        "prompt for text",
+        "ask a question inline",
+        "get typed answer"
+      ],
+      "related": [
+        "tag:input_var",
+        "tag:input"
+      ]
+    },
+    {
+      "id": "fn:media_next",
+      "name": "media_next()",
+      "file": "reference/functions/media-cycle.md",
+      "keywords": [
+        "next picture from logic",
+        "advance the slideshow"
+      ],
+      "related": [
+        "tag:media_next"
+      ]
+    },
+    {
+      "id": "fn:media_prev",
+      "name": "media_prev()",
+      "file": "reference/functions/media-cycle.md",
+      "keywords": [
+        "previous picture from logic",
+        "step the slideshow back"
+      ],
+      "related": [
+        "tag:media_prev"
+      ]
+    },
+    {
+      "id": "fn:media_random",
+      "name": "media_random()",
+      "file": "reference/functions/media-cycle.md",
+      "keywords": [
+        "random picture from logic",
+        "shuffle the slideshow"
+      ],
+      "related": [
+        "tag:media_random"
+      ]
+    },
+    {
+      "id": "fn:screen_shake",
+      "name": "screen_shake(intensity, duration_ms)",
+      "file": "reference/functions/screen-effects.md",
+      "keywords": [
+        "screen shake effect",
+        "impact feedback"
+      ],
+      "related": [
+        "fn:screen_flash"
+      ]
+    },
+    {
+      "id": "fn:screen_flash",
+      "name": "screen_flash(color, duration_ms)",
+      "file": "reference/functions/screen-effects.md",
+      "keywords": [
+        "screen flash effect",
+        "damage flash"
+      ],
+      "related": [
+        "fn:screen_shake"
+      ]
+    },
+    {
+      "id": "var:last_media_path",
+      "name": "last_media_path",
+      "file": "reference/variables/result-vars.md",
+      "keywords": [
+        "which image is showing",
+        "current media path"
+      ],
+      "related": [
+        "tag:media"
+      ]
+    },
+    {
+      "id": "var:last_media_filename",
+      "name": "last_media_filename",
+      "file": "reference/variables/result-vars.md",
+      "keywords": [
+        "current image filename",
+        "name of shown picture"
+      ],
+      "related": [
+        "tag:media"
+      ]
+    },
+    {
+      "id": "var:last_media_description",
+      "name": "last_media_description",
+      "file": "reference/variables/result-vars.md",
+      "keywords": [
+        "current image description",
+        "what the picture shows"
+      ],
+      "related": [
+        "tag:media"
+      ]
+    },
+    {
+      "id": "var:last_media_confidence",
+      "name": "last_media_confidence",
+      "file": "reference/variables/result-vars.md",
+      "keywords": [
+        "image match confidence",
+        "how good was the match"
+      ],
+      "related": [
+        "tag:media_threshold"
+      ]
+    },
+    {
+      "id": "var:last_media_was_generated",
+      "name": "last_media_was_generated",
+      "file": "reference/variables/result-vars.md",
+      "keywords": [
+        "was image generated",
+        "generated media flag"
+      ],
+      "related": [
+        "tag:media"
+      ]
+    },
+    {
+      "id": "var:last_media_candidates",
+      "name": "last_media_candidates",
+      "file": "reference/variables/result-vars.md",
+      "keywords": [
+        "image search candidates",
+        "what else matched"
+      ],
+      "related": [
+        "tag:media"
+      ]
+    },
+    {
+      "id": "var:last_media_reasoning",
+      "name": "last_media_reasoning",
+      "file": "reference/variables/result-vars.md",
+      "keywords": [
+        "why this image",
+        "media pick reasoning"
+      ],
+      "related": [
+        "tag:media"
+      ]
+    },
+    {
+      "id": "var:last_media_source",
+      "name": "last_media_source",
+      "file": "reference/variables/result-vars.md",
+      "keywords": [
+        "how image was picked",
+        "media resolution source"
+      ],
+      "related": [
+        "tag:media"
+      ]
+    },
+    {
+      "id": "var:last_media_score_source",
+      "name": "last_media_score_source",
+      "file": "reference/variables/result-vars.md",
+      "keywords": [
+        "image scoring backend",
+        "clip or llm pick"
+      ],
+      "related": [
+        "tag:media"
+      ]
+    },
+    {
+      "id": "var:media_playlist_index",
+      "name": "media_playlist_index",
+      "file": "reference/variables/result-vars.md",
+      "keywords": [
+        "playlist position",
+        "which slide number"
+      ],
+      "related": [
+        "tag:media_next"
+      ]
+    },
+    {
+      "id": "var:media_playlist_count",
+      "name": "media_playlist_count",
+      "file": "reference/variables/result-vars.md",
+      "keywords": [
+        "playlist size",
+        "how many slides"
+      ],
+      "related": [
+        "tag:media_next"
+      ]
+    },
+    {
+      "id": "var:qte_success",
+      "name": "qte_success",
+      "file": "reference/variables/result-vars.md",
+      "keywords": [
+        "did the qte succeed",
+        "qte pass or fail"
+      ],
+      "related": [
+        "fn:qte_prompt"
+      ]
+    },
+    {
+      "id": "var:qte_result",
+      "name": "qte_result",
+      "file": "reference/variables/result-vars.md",
+      "keywords": [
+        "qte outcome detail",
+        "qte result string"
+      ],
+      "related": [
+        "fn:qte_prompt"
+      ]
+    },
+    {
+      "id": "var:qte_attempts_used",
+      "name": "qte_attempts_used",
+      "file": "reference/variables/result-vars.md",
+      "keywords": [
+        "qte attempts used",
+        "tries it took"
+      ],
+      "related": [
+        "tag:qte_attempts"
+      ]
+    },
+    {
+      "id": "var:qte_presses",
+      "name": "qte_presses",
+      "file": "reference/variables/result-vars.md",
+      "keywords": [
+        "mash press count",
+        "how many presses"
+      ],
+      "related": [
+        "fn:qte_mash"
+      ]
+    },
+    {
+      "id": "var:last_score_change",
+      "name": "last_score_change",
+      "file": "reference/variables/result-vars.md",
+      "keywords": [
+        "points just gained",
+        "last score delta"
+      ],
+      "related": [
+        "tag:llm_scoring"
+      ]
+    },
+    {
+      "id": "var:total_score",
+      "name": "total_score",
+      "file": "reference/variables/result-vars.md",
+      "keywords": [
+        "current total points",
+        "running score"
+      ],
+      "related": [
+        "tag:llm_scoring"
+      ]
+    },
+    {
+      "id": "var:_player_name",
+      "name": "_player_name",
+      "file": "reference/variables/_player_name.md",
+      "keywords": [
+        "set the player's name",
+        "cast the player as a character",
+        "use captured name"
+      ],
+      "related": [
+        "tag:input_var",
+        "var:_player_known",
+        "concept:player-identity",
+        "recipe:capture-player-name"
+      ]
+    },
+    {
+      "id": "var:_player_pronouns",
+      "name": "_player_pronouns",
+      "file": "reference/variables/_player_pronouns.md",
+      "keywords": [
+        "set player pronouns",
+        "how characters refer to the player",
+        "player pronouns in narration"
+      ],
+      "related": [
+        "var:_player_name",
+        "concept:player-identity",
+        "concept:names-and-pronouns"
+      ]
+    },
+    {
+      "id": "var:_player_persona",
+      "name": "_player_persona",
+      "file": "reference/variables/_player_persona.md",
+      "keywords": [
+        "player backstory",
+        "who the player is in this story"
+      ],
+      "related": [
+        "var:_player_name",
+        "concept:player-identity"
+      ]
+    },
+    {
+      "id": "var:_player_known",
+      "name": "_player_known",
+      "file": "reference/variables/_player_known.md",
+      "keywords": [
+        "character knows the player's name",
+        "re-grant identity"
+      ],
+      "related": [
+        "var:_player_unknown",
+        "concept:player-identity"
+      ]
+    },
+    {
+      "id": "var:_player_unknown",
+      "name": "_player_unknown",
+      "file": "reference/variables/_player_unknown.md",
+      "keywords": [
+        "characters don't know who the player is",
+        "stranger meeting",
+        "hide the player's identity"
+      ],
+      "related": [
+        "var:_player_known",
+        "concept:player-identity",
+        "recipe:hide-player-identity"
+      ]
+    },
+    {
+      "id": "block:characters",
+      "name": "/* CHARACTERS: */",
+      "file": "reference/blocks/characters.md",
+      "keywords": [
+        "declare characters",
+        "character slots",
+        "cast of the story",
+        "recommended cast",
+        "player picks the character",
+        "secret character",
+        "slot needs an outfit",
+        "requires staged outfit"
+      ],
+      "related": [
+        "tag:speaker",
+        "tag:room",
+        "concept:dialogue-scenes",
+        "concept:slots-vs-characters",
+        "diag:bad-character-slot",
+        "diag:slot-requirement-undeclared"
+      ]
+    },
+    {
+      "id": "block:styles",
+      "name": "/* STYLES: */",
+      "file": "reference/blocks/styles.md",
+      "keywords": [
+        "custom text style",
+        "colored text",
+        "bold shouting style"
+      ],
+      "related": [
+        "concept:dialogue-scenes"
+      ]
+    },
+    {
+      "id": "block:themes",
+      "name": "/* THEMES: */",
+      "file": "reference/blocks/themes.md",
+      "keywords": [
+        "declare ui themes",
+        "story color scheme"
+      ],
+      "related": [
+        "tag:theme"
+      ]
+    },
+    {
+      "id": "block:wheels",
+      "name": "/* WHEELS: */",
+      "file": "reference/blocks/wheels.md",
+      "keywords": [
+        "declare wheel presets",
+        "custom dialogue wheel layout"
+      ],
+      "related": [
+        "tag:wheel"
+      ]
+    },
+    {
+      "id": "concept:slots-vs-characters",
+      "name": "Story slots vs. library characters",
+      "file": "reference/concepts/slots-vs-characters.md",
+      "keywords": [
+        "difference between slot and character",
+        "cast a character into a role",
+        "swap characters between stories",
+        "who plays the role"
+      ],
+      "related": [
+        "block:characters",
+        "concept:character-files",
+        "concept:persistence"
+      ]
+    },
+    {
+      "id": "concept:character-files",
+      "name": "Creating a character file",
+      "file": "reference/characters/character-files.md",
+      "keywords": [
+        "create a character",
+        "make a new character file",
+        "character toml format",
+        "character personality and voice",
+        "add my own character"
+      ],
+      "related": [
+        "concept:slots-vs-characters",
+        "concept:character-outfits",
+        "tag:stat"
+      ]
+    },
+    {
+      "id": "concept:character-outfits",
+      "name": "Defining outfits in the character file",
+      "file": "reference/characters/outfits.md",
+      "keywords": [
+        "define character outfits",
+        "outfit image folders",
+        "disguise stages",
+        "outfit series in toml",
+        "transition footage"
+      ],
+      "related": [
+        "concept:character-files",
+        "tag:outfit",
+        "tag:outfit_request"
+      ]
+    },
+    {
+      "id": "concept:media-selection",
+      "name": "How an image gets picked — and how to keep it fast",
+      "file": "reference/concepts/media-selection.md",
+      "keywords": [
+        "image selection is slow",
+        "cycle images without searching",
+        "slideshow from a folder",
+        "search once per scene",
+        "how images are chosen",
+        "media search tester",
+        "why did it pick this image"
+      ],
+      "related": [
+        "tag:media",
+        "tag:media_next",
+        "fn:media_video",
+        "tag:shot",
+        "tag:outfit",
+        "recipe:right-image-for-the-moment"
+      ]
+    },
+    {
+      "id": "concept:relationship-stats",
+      "name": "Relationship stats — how characters change over time",
+      "file": "reference/concepts/relationship-stats.md",
+      "keywords": [
+        "standing and willing",
+        "character changes over time",
+        "betrayal consequences",
+        "earn a character's trust",
+        "character reacts differently",
+        "how many times met"
+      ],
+      "related": [
+        "tag:stat",
+        "tag:llm_scoring",
+        "concept:character-files",
+        "concept:persistence",
+        "recipe:custom-stats"
+      ]
+    },
+    {
+      "id": "concept:memory-system",
+      "name": "The memory system",
+      "file": "reference/concepts/memory-system.md",
+      "keywords": [
+        "how memory works",
+        "characters remember across sessions",
+        "witness isolation",
+        "what characters know",
+        "which lines are remembered",
+        "quoted line remembered",
+        "monologue remembered"
+      ],
+      "related": [
+        "tag:memory_event",
+        "tag:memory_recall",
+        "tag:no_memory",
+        "tag:room"
+      ]
+    },
+    {
+      "id": "concept:player-identity",
+      "name": "Player identity",
+      "file": "reference/concepts/player-identity.md",
+      "keywords": [
+        "does the character know my name",
+        "player identity resolution",
+        "anonymous player",
+        "character sheet"
+      ],
+      "related": [
+        "var:_player_name",
+        "var:_player_unknown",
+        "tag:input_var"
+      ]
+    },
+    {
+      "id": "concept:names-and-pronouns",
+      "name": "Names and pronouns in story text",
+      "file": "reference/concepts/names-and-pronouns.md",
+      "keywords": [
+        "character pronouns in story text",
+        "he or she in narration",
+        "first name",
+        "last name",
+        "non-binary character",
+        "they them",
+        "neopronouns",
+        "recast a character",
+        "player pronouns in text"
+      ],
+      "related": [
+        "concept:character-files",
+        "concept:player-identity",
+        "var:_player_pronouns",
+        "block:characters",
+        "diag:slot-word-verb-after-pronoun",
+        "diag:slot-word-unknown-owner"
+      ]
+    },
+    {
+      "id": "concept:persistence",
+      "name": "What persists between sessions",
+      "file": "reference/concepts/persistence.md",
+      "keywords": [
+        "what survives between sessions",
+        "save data",
+        "persistent variables",
+        "story stat counters"
+      ],
+      "related": [
+        "tag:stat",
+        "concept:memory-system"
+      ]
+    },
+    {
+      "id": "concept:lifecycle",
+      "name": "Tag lifecycle",
+      "file": "reference/lifecycle.md",
+      "keywords": [
+        "sticky vs per-beat tags",
+        "when tags clear",
+        "tag lasts how long"
+      ],
+      "related": [
+        "concept:grammar"
+      ]
+    },
+    {
+      "id": "concept:grammar",
+      "name": "Tag value grammar",
+      "file": "reference/grammar.md",
+      "keywords": [
+        "tag value syntax",
+        "variable expansion in tags",
+        "duration format",
+        "dollar sign variables"
+      ],
+      "related": [
+        "concept:lifecycle",
+        "diag:duration-suffix"
+      ]
+    },
+    {
+      "id": "concept:dialogue-scenes",
+      "name": "Scenes, beats, and conversations",
+      "file": "reference/concepts/dialogue-scenes.md",
+      "keywords": [
+        "how scenes work",
+        "knots and beats",
+        "structure a conversation scene",
+        "scene basics"
+      ],
+      "related": [
+        "tag:beat",
+        "tag:speaker",
+        "tag:max_exchanges",
+        "recipe:first-conversation-scene"
+      ]
+    },
+    {
+      "id": "concept:multi-file-stories",
+      "name": "Splitting a story into several files (INCLUDE)",
+      "file": "reference/concepts/multi-file-stories.md",
+      "keywords": [
+        "INCLUDE",
+        "split a story into several files",
+        "chapters in separate files",
+        "more than one ink file",
+        "include another file",
+        "shared functions file",
+        "long story"
+      ],
+      "related": [
+        "diag:include-path",
+        "diag:include-placement",
+        "diag:include-not-found",
+        "diag:include-outside-story",
+        "diag:include-file-content",
+        "diag:ink-file-not-included",
+        "block:characters"
+      ]
+    },
+    {
+      "id": "concept:hud-buttons",
+      "name": "HUD buttons: how an action knot ends",
+      "file": "reference/concepts/hud-buttons.md",
+      "keywords": [
+        "stuck in a loop",
+        "hud button does nothing",
+        "leave a loop from a button",
+        "-> DONE",
+        "how an action knot ends",
+        "button moves the story",
+        "-> DONE vs -> END"
+      ],
+      "related": [
+        "tag:hud_action",
+        "fn:hud_route",
+        "tag:hud_clear",
+        "tag:hud_output"
+      ]
+    },
+    {
+      "id": "concept:showcase-sample",
+      "name": "The showcase sample, file by file",
+      "file": "samples/showcase.md",
+      "keywords": [
+        "example of a feature",
+        "working example",
+        "sample story",
+        "showcase",
+        "which file shows",
+        "see a timer example",
+        "see a QTE example",
+        "see a media example",
+        "see a monologue example"
+      ],
+      "related": [
+        "concept:multi-file-stories"
+      ]
+    },
+    {
+      "id": "diag:unknown-tag",
+      "name": "unknown-tag",
+      "file": "diagnostics/unknown-tag.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:reserved-tag",
+      "name": "reserved-tag",
+      "file": "diagnostics/reserved-tag.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:reserved-block-name",
+      "name": "reserved-block-name",
+      "file": "diagnostics/reserved-block-name.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:reserved-enum-value",
+      "name": "reserved-enum-value",
+      "file": "diagnostics/reserved-enum-value.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:bad-enum-value",
+      "name": "bad-enum-value",
+      "file": "diagnostics/bad-enum-value.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:duration-suffix",
+      "name": "duration-suffix",
+      "file": "diagnostics/duration-suffix.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:bad-number",
+      "name": "bad-number",
+      "file": "diagnostics/bad-number.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:bad-boolean",
+      "name": "bad-boolean",
+      "file": "diagnostics/bad-boolean.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:bad-divert",
+      "name": "bad-divert",
+      "file": "diagnostics/bad-divert.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:delta-expr-reserved",
+      "name": "delta-expr-reserved",
+      "file": "diagnostics/delta-expr-reserved.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:reserved-var-prefix",
+      "name": "reserved-var-prefix",
+      "file": "diagnostics/reserved-var-prefix.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:reserved-identifier",
+      "name": "reserved-identifier",
+      "file": "diagnostics/reserved-identifier.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:reserved-external",
+      "name": "reserved-external",
+      "file": "diagnostics/reserved-external.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:reserved-function-prefix",
+      "name": "reserved-function-prefix",
+      "file": "diagnostics/reserved-function-prefix.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:bad-path",
+      "name": "bad-path",
+      "file": "diagnostics/bad-path.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:unsupported-media-format",
+      "name": "unsupported-media-format",
+      "file": "diagnostics/unsupported-media-format.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:bad-media-effect",
+      "name": "bad-media-effect",
+      "file": "diagnostics/bad-media-effect.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:media-video-not-video",
+      "name": "media-video-not-video",
+      "file": "diagnostics/media-video-not-video.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:pause-looks-like-ms",
+      "name": "pause-looks-like-ms",
+      "file": "diagnostics/pause-looks-like-ms.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:once-only-choice-loop",
+      "name": "once-only-choice-loop",
+      "file": "diagnostics/once-only-choice-loop.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:transition-knot-exit",
+      "name": "transition-knot-exit",
+      "file": "diagnostics/transition-knot-exit.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:transition-knot-logic",
+      "name": "transition-knot-logic",
+      "file": "diagnostics/transition-knot-logic.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:transition-knot-empty",
+      "name": "transition-knot-empty",
+      "file": "diagnostics/transition-knot-empty.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:undeclared-theme",
+      "name": "undeclared-theme",
+      "file": "diagnostics/undeclared-theme.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:bad-theme-value",
+      "name": "bad-theme-value",
+      "file": "diagnostics/bad-theme-value.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:undeclared-wheel",
+      "name": "undeclared-wheel",
+      "file": "diagnostics/undeclared-wheel.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:bad-wheel-value",
+      "name": "bad-wheel-value",
+      "file": "diagnostics/bad-wheel-value.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:wheel-slot-misplaced",
+      "name": "wheel-slot-misplaced",
+      "file": "diagnostics/wheel-slot-misplaced.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:timer-settings-without-timer",
+      "name": "timer-settings-without-timer",
+      "file": "diagnostics/timer-settings-without-timer.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:bad-timer-idle-value",
+      "name": "bad-timer-idle-value",
+      "file": "diagnostics/bad-timer-idle-value.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:bad-knot-name",
+      "name": "bad-knot-name",
+      "file": "diagnostics/bad-knot-name.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:decide-without-options",
+      "name": "decide-without-options",
+      "file": "diagnostics/decide-without-options.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:decide-var-same-knot",
+      "name": "decide-var-same-knot",
+      "file": "diagnostics/decide-var-same-knot.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:mark-without-monologue",
+      "name": "mark-without-monologue",
+      "file": "diagnostics/mark-without-monologue.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:mark-bracket-syntax",
+      "name": "mark-bracket-syntax",
+      "file": "diagnostics/mark-bracket-syntax.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:monologue-plan-overflow",
+      "name": "monologue-plan-overflow",
+      "file": "diagnostics/monologue-plan-overflow.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:bad-gap-value",
+      "name": "bad-gap-value",
+      "file": "diagnostics/bad-gap-value.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:on-goal-without-goal",
+      "name": "on-goal-without-goal",
+      "file": "diagnostics/on-goal-without-goal.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:monologue-divert-unknown-knot",
+      "name": "monologue-divert-unknown-knot",
+      "file": "diagnostics/monologue-divert-unknown-knot.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:interrupt-handler-without-budget",
+      "name": "interrupt-handler-without-budget",
+      "file": "diagnostics/interrupt-handler-without-budget.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:interrupt-decide-without-options",
+      "name": "interrupt-decide-without-options",
+      "file": "diagnostics/interrupt-decide-without-options.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:outfit-request-without-unresolved",
+      "name": "outfit-request-without-unresolved",
+      "file": "diagnostics/outfit-request-without-unresolved.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:outfit-menu-var-same-knot",
+      "name": "outfit-menu-var-same-knot",
+      "file": "diagnostics/outfit-menu-var-same-knot.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:story-stat-bad-default",
+      "name": "story-stat-bad-default",
+      "file": "diagnostics/story-stat-bad-default.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:story-stat-text-arith",
+      "name": "story-stat-text-arith",
+      "file": "diagnostics/story-stat-text-arith.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:story-stat-hardcoded-text",
+      "name": "story-stat-hardcoded-text",
+      "file": "diagnostics/story-stat-hardcoded-text.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:checkpoint-empty-label",
+      "name": "checkpoint-empty-label",
+      "file": "diagnostics/checkpoint-empty-label.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:checkpoint-duplicate-label",
+      "name": "checkpoint-duplicate-label",
+      "file": "diagnostics/checkpoint-duplicate-label.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:checkpoint-in-death-knot",
+      "name": "checkpoint-in-death-knot",
+      "file": "diagnostics/checkpoint-in-death-knot.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:death-missing-end",
+      "name": "death-missing-end",
+      "file": "diagnostics/death-missing-end.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:death-hint-orphan",
+      "name": "death-hint-orphan",
+      "file": "diagnostics/death-hint-orphan.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:bad-character-slot",
+      "name": "bad-character-slot",
+      "file": "diagnostics/bad-character-slot.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:slot-requirement-undeclared",
+      "name": "slot-requirement-undeclared",
+      "file": "diagnostics/slot-requirement-undeclared.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:outfit-hardcoded",
+      "name": "outfit-hardcoded",
+      "file": "diagnostics/outfit-hardcoded.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:slot-word-unknown-owner",
+      "name": "slot-word-unknown-owner",
+      "file": "diagnostics/slot-word-unknown-owner.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:slot-word-verb-after-pronoun",
+      "name": "slot-word-verb-after-pronoun",
+      "file": "diagnostics/slot-word-verb-after-pronoun.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:conversation-pause-before-choices",
+      "name": "conversation-pause-before-choices",
+      "file": "diagnostics/conversation-pause-before-choices.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:pause-beat-default-exchanges",
+      "name": "pause-beat-default-exchanges",
+      "file": "diagnostics/pause-beat-default-exchanges.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:infinite-conversation-no-exit",
+      "name": "infinite-conversation-no-exit",
+      "file": "diagnostics/infinite-conversation-no-exit.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:reply-decide-without-options",
+      "name": "reply-decide-without-options",
+      "file": "diagnostics/reply-decide-without-options.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:reply-goal-unknown-target",
+      "name": "reply-goal-unknown-target",
+      "file": "diagnostics/reply-goal-unknown-target.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:reply-decide-without-conversation",
+      "name": "reply-decide-without-conversation",
+      "file": "diagnostics/reply-decide-without-conversation.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:media-count-orphan",
+      "name": "media-count-orphan",
+      "file": "diagnostics/media-count-orphan.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:hud-cooldown-bad-value",
+      "name": "hud-cooldown-bad-value",
+      "file": "diagnostics/hud-cooldown-bad-value.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:hud-unknown-id",
+      "name": "hud-unknown-id",
+      "file": "diagnostics/hud-unknown-id.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:include-path",
+      "name": "include-path",
+      "file": "diagnostics/include-path.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:include-placement",
+      "name": "include-placement",
+      "file": "diagnostics/include-placement.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:include-not-found",
+      "name": "include-not-found",
+      "file": "diagnostics/include-not-found.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:include-outside-story",
+      "name": "include-outside-story",
+      "file": "diagnostics/include-outside-story.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:include-limits",
+      "name": "include-limits",
+      "file": "diagnostics/include-limits.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:include-file-content",
+      "name": "include-file-content",
+      "file": "diagnostics/include-file-content.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:include-not-loaded",
+      "name": "include-not-loaded",
+      "file": "diagnostics/include-not-loaded.md",
+      "keywords": [],
+      "related": []
+    },
+    {
+      "id": "diag:ink-file-not-included",
+      "name": "ink-file-not-included",
+      "file": "diagnostics/ink-file-not-included.md",
+      "keywords": [],
+      "related": []
+    }
+  ],
+  "tasks": [
+    {
+      "task": "Ask the player their name, store it, and have characters remember it",
+      "keywords": [
+        "ask for a name",
+        "store the name",
+        "characters remember the player",
+        "name capture",
+        "introduce yourself",
+        "remember me next time"
+      ],
+      "file": "recipes/capture-player-name.md"
+    },
+    {
+      "task": "Make some characters not know who the player is",
+      "keywords": [
+        "stranger",
+        "character doesn't know me",
+        "hidden identity",
+        "unmasking",
+        "meet as strangers"
+      ],
+      "file": "recipes/hide-player-identity.md"
+    },
+    {
+      "task": "Mark a big moment so characters bring it up in later sessions",
+      "keywords": [
+        "remember this victory",
+        "bring up past events",
+        "memorable scene",
+        "callback to earlier",
+        "returning player greeting"
+      ],
+      "file": "recipes/memorable-moment.md"
+    },
+    {
+      "task": "Play a flashback or tutorial that characters must not remember",
+      "keywords": [
+        "flashback",
+        "dream sequence",
+        "tutorial not remembered",
+        "cutscene memory off"
+      ],
+      "file": "recipes/flashback-without-memory.md"
+    },
+    {
+      "task": "Build a first conversation scene with a character",
+      "keywords": [
+        "first scene",
+        "basic conversation",
+        "start a dialogue",
+        "hello world story",
+        "character talks to player"
+      ],
+      "file": "recipes/first-conversation-scene.md"
+    },
+    {
+      "task": "Let the player chat freely, then show choices",
+      "keywords": [
+        "talk then choose",
+        "choices after conversation",
+        "free chat before options"
+      ],
+      "file": "recipes/chat-then-choices.md"
+    },
+    {
+      "task": "Branch the story based on what the player types",
+      "keywords": [
+        "branch on typed text",
+        "understand what the player wants",
+        "intent routing",
+        "classify the answer"
+      ],
+      "file": "recipes/route-typed-input.md"
+    },
+    {
+      "task": "Run an open conversation that listens for goals",
+      "keywords": [
+        "open conversation with goals",
+        "listen for what the player says",
+        "react when the player compliments",
+        "director controls a free conversation",
+        "intent triggers a scene",
+        "multiple goals in one conversation",
+        "reveal information when asked",
+        "answer questions about items",
+        "lore on demand",
+        "keep facts out of the prompt"
+      ],
+      "file": "recipes/conversation-goals.md"
+    },
+    {
+      "task": "Write a monologue that hits your points, with pacing and interruptions",
+      "keywords": [
+        "monologue",
+        "villain speech",
+        "interrogation",
+        "character talks at length",
+        "say this exact line",
+        "dramatic pause between lines",
+        "let the player interrupt",
+        "buttons during a monologue",
+        "walk away mid-speech",
+        "skip the speech"
+      ],
+      "file": "recipes/planned-monologue.md"
+    },
+    {
+      "task": "Build a hub menu the player can return to",
+      "keywords": [
+        "hub",
+        "menu scene",
+        "return to the main room",
+        "explore locations",
+        "repeatable choices"
+      ],
+      "file": "recipes/revisitable-hub.md"
+    },
+    {
+      "task": "Track relationship and custom stats that persist between sessions",
+      "keywords": [
+        "relationship points",
+        "friendship stat",
+        "custom stat",
+        "persistent counter",
+        "stats survive restart"
+      ],
+      "file": "recipes/custom-stats.md"
+    },
+    {
+      "task": "Score how well the player persuades a character",
+      "keywords": [
+        "persuasion check",
+        "judge the conversation",
+        "roleplay grading",
+        "convince the guard"
+      ],
+      "file": "recipes/llm-scored-persuasion.md"
+    },
+    {
+      "task": "Add a countdown the player must beat",
+      "keywords": [
+        "time limit",
+        "countdown pressure",
+        "answer before time runs out",
+        "bomb timer"
+      ],
+      "file": "recipes/timed-challenge.md"
+    },
+    {
+      "task": "Add press-the-button quick-time events",
+      "keywords": [
+        "quick time event",
+        "reaction challenge",
+        "press button fast",
+        "action sequence"
+      ],
+      "file": "recipes/quick-time-events.md"
+    },
+    {
+      "task": "Show the right image for each moment of the scene",
+      "keywords": [
+        "show matching image",
+        "picture per scene",
+        "image search",
+        "photo slideshow"
+      ],
+      "file": "recipes/right-image-for-the-moment.md"
+    },
+    {
+      "task": "Give a character outfits and switch between them",
+      "keywords": [
+        "change clothes",
+        "outfit switch",
+        "costume change",
+        "appearance stages"
+      ],
+      "file": "recipes/outfits-and-transitions.md"
+    },
+    {
+      "task": "Sketch a new linear story's structure before writing dialogue",
+      "keywords": [
+        "new story",
+        "outline the scenes",
+        "structure first",
+        "skeleton",
+        "stub",
+        "linear story",
+        "plan the flow"
+      ],
+      "file": "recipes/shape-linear.md"
+    },
+    {
+      "task": "Sketch a new game with rounds before writing dialogue",
+      "keywords": [
+        "new story",
+        "structure first",
+        "skeleton",
+        "stub",
+        "round based game",
+        "win or lose",
+        "best of three"
+      ],
+      "file": "recipes/shape-rounds.md"
+    },
+    {
+      "task": "Sketch a new open-ended chat before writing dialogue",
+      "keywords": [
+        "new story",
+        "structure first",
+        "skeleton",
+        "stub",
+        "open ended chat",
+        "interrogate a character",
+        "debrief",
+        "ask how I did"
+      ],
+      "file": "recipes/shape-open-chat.md"
+    }
+  ]
+}

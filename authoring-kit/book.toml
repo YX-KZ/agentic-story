@@ -1,0 +1,33 @@
+# mdBook configuration for the authoring-kit docs site.
+# Build with `pnpm docs:build` (requires mdbook, installed via cargo — a
+# BUILD-time tool only; end users receive the pre-built book/ directory and
+# need no toolchain). Spike-verified (2026-09-13, mdBook v0.5.4): the built
+# site opens from a double-clicked index.html and search works over file://
+# (the search index loads via an injected <script>, never fetch/XHR).
+
+[book]
+title = "Agentic Ink — Authoring Guide"
+description = "Write AI-driven interactive stories with Agentic Ink: reference, recipes, and diagnostics."
+src = "docs"
+language = "en"
+
+[build]
+build-dir = "book"
+create-missing = false
+
+[output.html]
+default-theme = "rust"
+preferred-dark-theme = "navy"
+no-section-label = true
+
+[output.html.search]
+enable = true
+limit-results = 20
+boost-title = 2
+expand = true
+
+# Download-size trim: no print.html (a concatenation of the whole book,
+# ~256 KB). The bundled webfonts stay — mdBook 0.5 removed the copy-fonts
+# opt-out, and 512 KB of woff2 is not worth a custom theme override.
+[output.html.print]
+enable = false

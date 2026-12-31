@@ -1,0 +1,12 @@
+# Synthetic fixture — no real play. `fixture_only_key` is an unknown key
+# that every build must preserve on round trip.
+version: 1
+character_id: fixture_character
+relationship:
+  standing: 12
+  willing: 3
+interaction_count: 4
+memories: []
+facts:
+  favorite_place: lighthouse
+fixture_only_key: keep me

@@ -1,0 +1,12 @@
+# Synthetic fixture — no real play. `fixture_only_key` is an unknown key.
+format: 1
+times_played: 2
+times_died: 0
+times_completed: 1
+counters:
+  lanterns_lit: 3.0
+texts:
+  last_word: harbor
+achievements:
+- found_logbook
+fixture_only_key: keep me
